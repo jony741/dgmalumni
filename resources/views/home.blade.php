@@ -209,11 +209,8 @@
 <section class="band pattern" id="contact">
   <div class="wrap">
     <div class="center reveal"><div class="kicker">যোগাযোগ</div><h2>যেকোনো প্রয়োজনে <span class="gold-text">কথা বলুন</span></h2></div>
-    <div class="people">
-      <div class="person reveal"><div class="avatar">আ</div><h3>আবু সায়েম মাহমুদুল হাসান</h3><span>প্রভাষক (ইংরেজি)</span><a href="tel:+8801818547539">01818-547539</a></div>
-      <div class="person reveal d1"><div class="avatar">ম</div><h3>মোঃ মনছুর আলম</h3><span>প্রভাষক (আরবি)</span><a href="tel:+8801837033466">01837-033466</a></div>
-      <div class="person reveal d2"><div class="avatar">সা</div><h3>সাইফুল ইসলাম</h3><span>দাখিল-২০০৯</span><a href="tel:+8801888733344">01888-733344</a></div>
-      <div class="person reveal d3"><div class="avatar">হু</div><h3>হুসাইন আহমদ</h3><span>দাখিল-২০১৫</span><a href="tel:+8801845841200">01845-841200</a></div>
+    <div class="people" style="max-width:360px;margin-left:auto;margin-right:auto">
+      <div class="person reveal"><div class="avatar">জি</div><h3>জিয়া উদ্দিন</h3><span>প্রাক্তন শিক্ষার্থী</span><a href="tel:+8801861910103">+880 1861-910103</a></div>
     </div>
   </div>
 </section>
