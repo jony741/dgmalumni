@@ -14,6 +14,8 @@ class RegistrationController extends Controller
         return view('register', [
             'classes' => Registration::CLASSES,
             'locations' => Registration::LOCATIONS,
+            'paymentsEnabled' => (bool) config('bkash.enabled'),
+            'fee' => (float) config('bkash.fee'),
         ]);
     }
 
@@ -25,7 +27,11 @@ class RegistrationController extends Controller
             $data['photo_path'] = $request->file('photo')->store('registrations', 'public');
         }
 
-        Registration::create($data);
+        $registration = Registration::create($data);
+
+        if (config('bkash.enabled')) {
+            return redirect()->to(PaymentController::payUrl($registration));
+        }
 
         return redirect()->route('register')->with('registered', true);
     }

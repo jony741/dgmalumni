@@ -8,14 +8,7 @@
 @endphp
 
 @section('content')
-<header class="nav solid">
-  <div class="wrap">
-    <a class="brand" href="{{ route('home') }}">
-      @include('partials.brand')
-    </a>
-    <a class="btn btn-ghost" href="{{ route('home') }}" style="min-height:44px">← মূল পাতা</a>
-  </div>
-</header>
+@include('partials.form-header')
 
 <main class="form-page pattern">
   <div class="form-card reveal">
@@ -60,7 +53,13 @@
         <div class="f full{{ $bad('memory') }}"><label for="memory">মাদ্রাসা নিয়ে একটি স্মৃতি (স্মরণিকার জন্য, ঐচ্ছিক)</label><textarea id="memory" name="memory">{{ old('memory') }}</textarea><div class="err">{{ $errors->first('memory') }}</div></div>
         <div class="f full"><label class="check"><input type="checkbox" name="volunteer" value="1" @checked(old('volunteer'))> আমি আয়োজক টিমে যুক্ত হয়ে সরাসরি কাজ করতে আগ্রহী</label></div>
       </div>
-      <div class="cta"><button class="btn btn-gold" type="submit">নিবন্ধন সম্পন্ন করুন</button></div>
+      @if ($paymentsEnabled)
+        @include('partials.fee-note', ['fee' => $fee])
+        <div class="cta"><button class="btn btn-gold" type="submit">তথ্য জমা দিয়ে ফি পরিশোধ করুন →</button></div>
+        <p class="note">আগে নিবন্ধন করেছেন কিন্তু ফি দেননি? <a href="{{ route('payment.lookup') }}">এখানে ফি পরিশোধ করুন</a></p>
+      @else
+        <div class="cta"><button class="btn btn-gold" type="submit">নিবন্ধন সম্পন্ন করুন</button></div>
+      @endif
     </form>
     @endif
   </div>

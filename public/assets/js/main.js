@@ -194,5 +194,12 @@
     form.addEventListener("input", e => e.target.closest(".f")?.classList.remove("invalid"));
   }
 
+  // forms that must only be submitted once (e.g. start bKash payment)
+  document.querySelectorAll("form[data-once]").forEach(f => f.addEventListener("submit", e => {
+    if (f.dataset.sent) { e.preventDefault(); return; }
+    f.dataset.sent = "1";
+    const b = f.querySelector("[type=submit]"); if (b) { b.disabled = true; b.textContent = "অপেক্ষা করুন…"; }
+  }));
+
   const y = $("#year"); if (y) y.textContent = bn(new Date().getFullYear());
 }

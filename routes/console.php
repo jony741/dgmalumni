@@ -1,8 +1,7 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Settle bKash payments whose customers never returned to the site.
+// Requires the scheduler cron in production: * * * * * php artisan schedule:run
+Schedule::command('bkash:reconcile')->everyFiveMinutes()->withoutOverlapping();

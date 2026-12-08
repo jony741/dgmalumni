@@ -262,3 +262,15 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold);box-s
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal,.hero h1 .w{opacity:1;transform:none;filter:none}.slides img.on{transform:none}html{scroll-behavior:auto}}
 @media(max-width:600px){.years i{display:none}}
+
+/* ===== Payment ===== */
+.fee-box{margin-top:24px;padding:18px 22px;border-radius:18px;border:1px solid var(--line);background:rgba(217,173,85,.07)}
+.fee-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:18px}
+.fee-row b{font-family:var(--title);font-weight:400;font-size:30px;color:var(--gold2)}
+.info-list{margin:22px 0 0;display:grid;gap:10px}
+.info-list div{display:flex;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.info-list dt{color:var(--muted)}
+.info-list dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.alert{margin-top:20px;padding:14px 18px;border-radius:14px;border:1px solid #f19a8a;background:rgba(241,154,138,.12);color:#ffd9d1}
+.alert.ok{border-color:var(--gold);background:rgba(217,173,85,.12);color:var(--gold2)}
+.form-card .note a{color:var(--gold2)}

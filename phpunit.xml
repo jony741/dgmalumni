@@ -30,6 +30,13 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
+        <env name="BKASH_ENABLED" value="false"/>
+        <env name="BKASH_BASE_URL" value="https://bkash.test/v1"/>
+        <env name="BKASH_USERNAME" value="test-username"/>
+        <env name="BKASH_PASSWORD" value="test-password-secret"/>
+        <env name="BKASH_APP_KEY" value="test-app-key"/>
+        <env name="BKASH_APP_SECRET" value="test-app-secret"/>
+        <env name="REGISTRATION_FEE" value="500"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
     </php>

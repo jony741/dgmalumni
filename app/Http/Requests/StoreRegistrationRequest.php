@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Registration;
+use App\Support\Phone;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -23,9 +24,9 @@ class StoreRegistrationRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'batch' => self::asciiDigits(trim((string) $this->input('batch'))),
-            'phone' => self::normalisePhone($this->input('phone')),
-            'whatsapp' => self::normalisePhone($this->input('whatsapp')),
+            'batch' => Phone::asciiDigits(trim((string) $this->input('batch'))),
+            'phone' => Phone::normalise($this->input('phone')),
+            'whatsapp' => Phone::normalise($this->input('whatsapp')),
             'volunteer' => $this->boolean('volunteer'),
         ]);
     }
@@ -73,22 +74,5 @@ class StoreRegistrationRequest extends FormRequest
             'memory.max' => 'স্মৃতি ৩০০০ অক্ষরের মধ্যে লিখুন',
             '*.max' => 'লেখা অনেক বড় হয়ে গেছে',
         ];
-    }
-
-    private static function asciiDigits(string $value): string
-    {
-        return strtr($value, array_flip(['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯']));
-    }
-
-    private static function normalisePhone(mixed $value): ?string
-    {
-        if ($value === null || trim((string) $value) === '') {
-            return null;
-        }
-
-        $phone = preg_replace('/[\s\-()]/', '', self::asciiDigits((string) $value));
-        $phone = preg_replace('/^\+?88(?=0?1[3-9]\d{8}$)/', '', $phone);
-
-        return preg_match('/^1[3-9]\d{8}$/', $phone) ? '0'.$phone : $phone;
     }
 }
