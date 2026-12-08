@@ -7,6 +7,7 @@ use App\Models\Payment;
 use App\Models\Registration;
 use App\Services\Bkash\BkashException;
 use App\Services\PaymentService;
+use App\Services\RegistrationCredentials;
 use App\Support\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -94,9 +95,15 @@ class PaymentController extends Controller
             $payment = $registration->completedPayment() ?? $payment;
         }
 
+        // Login details are shown on the success page only for a day after payment.
+        $password = $payment->isCompleted() && $payment->paid_at?->gt(now()->subDay())
+            ? RegistrationCredentials::reveal($registration)
+            : null;
+
         return view('payment.result', [
             'payment' => $payment,
             'registration' => $registration,
+            'password' => $password,
             'pending' => $payment->status === PaymentStatus::Initiated,
             'retryUrl' => $registration->isPaid() ? null : self::payUrl($registration),
         ]);

@@ -31,6 +31,7 @@
       <a href="#program">যা থাকছে</a>
       <a href="#join">আয়োজনে যুক্ত হোন</a>
       <a href="#contact">যোগাযোগ</a>
+      <a href="{{ route('alumni.login') }}">লগইন</a>
       <a class="btn btn-gold" href="{{ route('register') }}">নিবন্ধন করুন</a>
     </nav>
   </div>

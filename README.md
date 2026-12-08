@@ -58,6 +58,41 @@ Run the tests with `php artisan test`.
 - Submissions are rate-limited to 10 per minute per visitor.
 - Old static URLs (`/index.html`, `/register.html`) redirect to the new routes.
 
+## Admin panel (`/admin`)
+
+Built with Filament 5. Create the first admin with:
+
+```sh
+php artisan make:filament-user
+```
+
+| Section | What it's for |
+| --- | --- |
+| Dashboard | Totals: online vs offline × paid vs unpaid, money collected (bKash vs offline), registrations per batch, per class, per volunteer |
+| Registrations | Search (name, mobile, father, reg. no., form no., TrxID/receipt), filter (source, fee, batch, class, volunteer, method, location, date), **Group by** batch/class/source/volunteer with counts, **Export CSV** of the filtered rows (opens in Excel with Bangla intact) |
+| Add offline registration | Typing in paper forms. Field order follows the paper form; **Create & create another** remembers the volunteer, date and payment method for the next form. Optional "Paid ৳500" records the offline payment at the same time |
+| Registration page | Record payment, Send via WhatsApp (login details), Show / reset password, Copy details, Verify page, payment history (offline payments recorded by mistake can be undone) |
+| Payments | Ledger of all payments with totals — for cash reconciliation per volunteer |
+| Volunteers | People who take paper registrations and collect fees (they don't log in) |
+| Admin users | Admin logins; deactivate instead of deleting |
+
+Every offline entry records the volunteer who collected it and the admin who typed it.
+
+## Alumni login, registration card and batch list
+
+- Every registration gets a **Registration ID** (`DGM-00042`) and an **8-digit password**.
+  Online: shown on the payment success page. Offline: admins send it with **Send via WhatsApp**.
+- `/login` (mobile + password) → `/me`: registration card with QR code (print / screenshot).
+- `/me/batch`: read-only list of the same batch — paid members with photo, profession and location;
+  phone/WhatsApp only for those who chose to share it; unpaid batchmates by name only.
+- `/me/profile`: edit own basic info (not mobile, class, batch or payment). `/me/password`: change password.
+- Only **paid** registrations count as valid (card, batch list). Unpaid alumni see their status and a pay button.
+- The card's QR opens `/verify/<id>` — a public page showing ✅ valid / ❌ unpaid for event check-in.
+
+**About passwords:** generated passwords are stored hashed (for login) **and encrypted with `APP_KEY`**
+so admins can read them back and resend them. Every admin reveal is logged. If an alumnus sets their own
+password, the readable copy is deleted and admins can only reset it. Keep `APP_KEY` secret.
+
 ## bKash payment (registration fee)
 
 **Flow:** registration form → saved as `unpaid` → pay page (৳500 + bKash service charge,

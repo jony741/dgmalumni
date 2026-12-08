@@ -2,8 +2,27 @@
 
 namespace App\Enums;
 
-enum RegistrationPaymentStatus: string
+use Filament\Support\Contracts\HasColor;
+use Filament\Support\Contracts\HasLabel;
+
+enum RegistrationPaymentStatus: string implements HasColor, HasLabel
 {
     case Unpaid = 'unpaid';
     case Paid = 'paid';
+
+    public function getLabel(): string
+    {
+        return match ($this) {
+            self::Unpaid => 'Unpaid',
+            self::Paid => 'Paid',
+        };
+    }
+
+    public function getColor(): string
+    {
+        return match ($this) {
+            self::Unpaid => 'danger',
+            self::Paid => 'success',
+        };
+    }
 }

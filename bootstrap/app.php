@@ -12,7 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Alumni area: guests go to the alumni login, logged-in alumni skip it.
+        // (The Filament admin panel handles its own /admin/login redirect.)
+        $middleware->redirectGuestsTo(fn () => route('alumni.login'));
+        $middleware->redirectUsersTo(fn () => route('alumni.me'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

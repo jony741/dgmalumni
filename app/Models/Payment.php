@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use Database\Factories\PaymentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'invoice_number', 'amount', 'currency', 'status', 'bkash_payment_id',
     'trx_id', 'customer_msisdn', 'failure_reason', 'paid_at',
+    'method', 'collector_id', 'recorded_by_id', 'receipt_no', 'note',
 ])]
 class Payment extends Model
 {
@@ -40,6 +42,7 @@ class Payment extends Model
         return [
             'amount' => 'decimal:2',
             'status' => PaymentStatus::class,
+            'method' => PaymentMethod::class,
             'paid_at' => 'datetime',
         ];
     }
@@ -49,7 +52,23 @@ class Payment extends Model
      */
     public function registration(): BelongsTo
     {
-        return $this->belongsTo(Registration::class);
+        return $this->belongsTo(Registration::class)->withTrashed();
+    }
+
+    /**
+     * @return BelongsTo<Collector, $this>
+     */
+    public function collector(): BelongsTo
+    {
+        return $this->belongsTo(Collector::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function recordedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'recorded_by_id');
     }
 
     /**
@@ -58,6 +77,11 @@ class Payment extends Model
     public function apiLogs(): HasMany
     {
         return $this->hasMany(BkashApiLog::class);
+    }
+
+    public function isOffline(): bool
+    {
+        return $this->method !== PaymentMethod::BkashGateway;
     }
 
     public function isCompleted(): bool

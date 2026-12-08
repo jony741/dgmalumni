@@ -4,21 +4,32 @@ namespace App\Models;
 
 use App\Enums\PaymentStatus;
 use App\Enums\RegistrationPaymentStatus;
+use App\Enums\RegistrationSource;
+use App\Services\RegistrationCredentials;
 use Database\Factories\RegistrationFactory;
+use Illuminate\Auth\Authenticatable;
+use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
     'name', 'father_name', 'address', 'last_class', 'batch', 'phone',
     'whatsapp', 'profession', 'location', 'photo_path', 'memory', 'volunteer',
+    'source', 'form_no', 'collector_id', 'registered_at', 'notes', 'show_phone_to_batch',
 ])]
-class Registration extends Model
+#[Hidden(['password', 'password_encrypted', 'remember_token'])]
+class Registration extends Model implements AuthenticatableContract
 {
     /** @use HasFactory<RegistrationFactory> */
-    use HasFactory, HasUlids;
+    use Authenticatable, HasFactory, HasUlids, SoftDeletes;
 
     public const CLASSES = ['ইবতেদায়ী', 'দাখিল', 'আলিম', 'অন্যান্য'];
 
@@ -28,12 +39,51 @@ class Registration extends Model
         'প্রবাসে',
     ];
 
+    public const FIRST_BATCH_YEAR = 1973;
+
     /**
      * @var array<string, mixed>
      */
     protected $attributes = [
         'payment_status' => 'unpaid',
+        'source' => 'online',
     ];
+
+    protected static function booted(): void
+    {
+        // Every registration gets a login password the moment it is created.
+        static::creating(function (Registration $registration) {
+            $registration->registered_at ??= now();
+
+            if ($registration->password === null) {
+                RegistrationCredentials::assignGenerated($registration);
+            }
+        });
+
+        // Human-readable registration number from the id, e.g. DGM-00042.
+        static::created(function (Registration $registration) {
+            if ($registration->reg_no === null) {
+                $registration->forceFill(['reg_no' => self::formatRegNo($registration->id)])->saveQuietly();
+            }
+        });
+    }
+
+    public static function formatRegNo(int $id): string
+    {
+        return 'DGM-'.str_pad((string) $id, 5, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Batch years an alumnus can choose, newest first.
+     *
+     * @return array<int, int>
+     */
+    public static function batchYears(): array
+    {
+        $years = range((int) now()->year + 1, self::FIRST_BATCH_YEAR);
+
+        return array_combine($years, $years);
+    }
 
     /**
      * Only the public id is a ULID; the primary key stays an auto-increment.
@@ -54,8 +104,13 @@ class Registration extends Model
     {
         return [
             'volunteer' => 'boolean',
+            'show_phone_to_batch' => 'boolean',
             'payment_status' => RegistrationPaymentStatus::class,
+            'source' => RegistrationSource::class,
             'paid_at' => 'datetime',
+            'registered_at' => 'datetime',
+            'last_login_at' => 'datetime',
+            'password' => 'hashed',
         ];
     }
 
@@ -67,6 +122,32 @@ class Registration extends Model
         return $this->hasMany(Payment::class);
     }
 
+    /**
+     * @return BelongsTo<Collector, $this>
+     */
+    public function collector(): BelongsTo
+    {
+        return $this->belongsTo(Collector::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function enteredBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'entered_by_id');
+    }
+
+    /**
+     * The completed payment (online or offline), for tables and exports.
+     *
+     * @return HasOne<Payment, $this>
+     */
+    public function paidPayment(): HasOne
+    {
+        return $this->hasOne(Payment::class)->where('status', PaymentStatus::Completed);
+    }
+
     public function completedPayment(): ?Payment
     {
         return $this->payments()->where('status', PaymentStatus::Completed)->oldest('paid_at')->first();
@@ -75,5 +156,26 @@ class Registration extends Model
     public function isPaid(): bool
     {
         return $this->payment_status === RegistrationPaymentStatus::Paid;
+    }
+
+    /**
+     * @param  Builder<Registration>  $query
+     */
+    public function scopePaid(Builder $query): void
+    {
+        $query->where('payment_status', RegistrationPaymentStatus::Paid);
+    }
+
+    /**
+     * @param  Builder<Registration>  $query
+     */
+    public function scopeUnpaid(Builder $query): void
+    {
+        $query->where('payment_status', RegistrationPaymentStatus::Unpaid);
+    }
+
+    public function photoUrl(): ?string
+    {
+        return $this->photo_path ? asset('storage/'.$this->photo_path) : null;
     }
 }

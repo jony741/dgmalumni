@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Registration;
 use App\Models\User;
 
 return [
@@ -42,6 +43,12 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Registered alumni (login with mobile + password). Separate from admins.
+        'alumni' => [
+            'driver' => 'session',
+            'provider' => 'registrations',
+        ],
     ],
 
     /*
@@ -65,6 +72,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        'registrations' => [
+            'driver' => 'eloquent',
+            'model' => Registration::class,
         ],
 
         // 'users' => [

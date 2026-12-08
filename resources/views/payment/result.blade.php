@@ -18,8 +18,18 @@
           <div><dt>bKash TrxID</dt><dd><b>{{ $payment->trx_id }}</b></dd></div>
           <div><dt>সময়</dt><dd>{{ $payment->paid_at?->timezone(config('app.timezone'))->format('d/m/Y h:i A') }}</dd></div>
         </dl>
-        <p class="note">এই TrxID সংরক্ষণ করে রাখুন (স্ক্রিনশট নিতে পারেন)।</p>
-        <div class="cta" style="justify-content:center"><a class="btn btn-ghost" href="{{ route('home') }}">মূল পাতায় ফিরুন</a></div>
+        <div class="credentials">
+          <p style="margin:0 0 8px"><b style="font-size:16px;letter-spacing:0">লগইনের তথ্য — সংরক্ষণ করে রাখুন</b></p>
+          <dl class="info-list" style="margin-top:6px">
+            <div><dt>নিবন্ধন নম্বর</dt><dd><b>{{ $registration->reg_no }}</b></dd></div>
+            <div><dt>মোবাইল</dt><dd>{{ $registration->phone }}</dd></div>
+            @if ($password)
+              <div><dt>পাসওয়ার্ড</dt><dd><b>{{ $password }}</b></dd></div>
+            @endif
+          </dl>
+          <p class="note">এই মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে লগইন করে আপনার নিবন্ধন কার্ড (QR কোডসহ) ও ব্যাচের অন্যদের দেখতে পারবেন। এই পাতার স্ক্রিনশট নিয়ে রাখুন।</p>
+        </div>
+        <div class="cta" style="justify-content:center"><a class="btn btn-gold" href="{{ route('alumni.login') }}">লগইন করে কার্ড দেখুন →</a><a class="btn btn-ghost" href="{{ route('home') }}">মূল পাতা</a></div>
       </div>
     @elseif ($pending)
       <div class="kicker">পেমেন্টের অবস্থা</div>
