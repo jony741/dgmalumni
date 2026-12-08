@@ -15,6 +15,10 @@
 
 @yield('content')
 
+@unless (request()->routeIs('home'))
+  <div class="credit-bar">@include('partials.credit')</div>
+@endunless
+
 <script src="{{ asset('assets/js/main.js') }}"></script>
 </body>
 </html>

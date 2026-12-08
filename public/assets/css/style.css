@@ -322,3 +322,10 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold);box-s
   .form-card{border:0;background:none;padding:0;backdrop-filter:none}
   .reg-card{max-width:520px;margin:0 auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ===== Credit ===== */
+.credit{margin:10px 0 0;font-size:13px;color:var(--muted);opacity:.85;text-align:center;line-height:1.6}
+.credit b{color:var(--gold2);font-weight:600}
+.credit-bar{background:#03140f;border-top:1px solid var(--line);padding:14px max(5vw,16px) 18px}
+.credit-bar .credit{margin:0}
+@media print{.credit-bar{display:none}}

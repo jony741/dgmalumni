@@ -209,8 +209,10 @@
 <section class="band pattern" id="contact">
   <div class="wrap">
     <div class="center reveal"><div class="kicker">যোগাযোগ</div><h2>যেকোনো প্রয়োজনে <span class="gold-text">কথা বলুন</span></h2></div>
-    <div class="people" style="max-width:360px;margin-left:auto;margin-right:auto">
-      <div class="person reveal"><div class="avatar">জি</div><h3>জিয়া উদ্দিন</h3><span>প্রাক্তন শিক্ষার্থী</span><a href="tel:+8801861910103">+880 1861-910103</a></div>
+    <div class="people" style="max-width:960px;margin-left:auto;margin-right:auto">
+      <div class="person reveal"><div class="avatar">আ</div><h3>আবু সায়েম মাহমুদুল হাসান</h3><span>প্রভাষক (ইংরেজি)</span><a href="tel:+8801818547539">01818-547539</a></div>
+      <div class="person reveal d1"><div class="avatar">ম</div><h3>মোঃ মনছুর আলম</h3><span>প্রভাষক (আরবি)</span><a href="tel:+8801837033466">01837-033466</a></div>
+      <div class="person reveal d2"><div class="avatar">জি</div><h3>জিয়া উদ্দিন</h3><span>প্রাক্তন শিক্ষার্থী</span><a href="tel:+8801861910103">+880 1861-910103</a></div>
     </div>
   </div>
 </section>
@@ -222,7 +224,9 @@
     <div><h3>লিংক</h3><a href="#founder">প্রতিষ্ঠাতা</a><a href="#gallery">গ্যালারি</a><a href="#program">যা থাকছে</a><a href="{{ route('register') }}">নিবন্ধন</a></div>
     <div><h3>হোয়াটসঅ্যাপ</h3><a href="https://wa.me/8801820193313">০১৮২০১৯৩৩১৩</a></div>
   </div>
-  <div class="copy">© <span id="year"></span> সুবর্ণজয়ন্তী উদযাপন কমিটি</div>
+  <div class="copy">© <span id="year"></span> সুবর্ণজয়ন্তী উদযাপন কমিটি
+    @include('partials.credit')
+  </div>
 </footer>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="ছবি">
