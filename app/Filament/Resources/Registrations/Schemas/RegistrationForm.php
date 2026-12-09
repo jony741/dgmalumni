@@ -111,7 +111,7 @@ class RegistrationForm
                 ->maxLength(30)
                 ->unique(ignoreRecord: true)
                 ->validationMessages(['unique' => 'A registration with this form number already exists.']),
-            Select::make('collector_id')->label('Collected by (volunteer)')
+            Select::make('collector_id')->label('Collected by')
                 ->relationship('collector', 'name', fn ($query) => $query->where('is_active', true)->orderBy('name'))
                 ->searchable()
                 ->preload()

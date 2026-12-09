@@ -28,7 +28,7 @@ class CollectorsTable
                 ->withSum(['payments as collected_sum' => fn ($q) => $q->where('status', PaymentStatus::Completed->value)], 'amount'))
             ->defaultSort('name')
             ->columns([
-                TextColumn::make('name')->label('Volunteer')->searchable()->sortable()->weight('medium')
+                TextColumn::make('name')->label('Collector')->searchable()->sortable()->weight('medium')
                     ->description(fn (Collector $c) => $c->note),
                 TextColumn::make('phone')->label('Mobile')->copyable()->placeholder('—'),
                 TextColumn::make('registrations_count')->label('Registrations')->sortable()->alignEnd(),

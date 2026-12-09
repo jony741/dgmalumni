@@ -13,7 +13,7 @@ class CollectorSummary extends TableWidget
 {
     protected static ?int $sort = 4;
 
-    protected static ?string $heading = 'Collections by volunteer';
+    protected static ?string $heading = 'Collections by collector';
 
     public function table(Table $table): Table
     {
@@ -28,7 +28,7 @@ class CollectorSummary extends TableWidget
             ->paginated([5, 10, 25])
             ->defaultPaginationPageOption(5)
             ->columns([
-                TextColumn::make('name')->label('Volunteer'),
+                TextColumn::make('name')->label('Collector'),
                 TextColumn::make('registrations_count')->label('Registrations')->alignEnd()->sortable(),
                 TextColumn::make('paid_registrations_count')->label('Paid')->alignEnd()->sortable(),
                 TextColumn::make('collected_sum')->label('Collected')->alignEnd()->sortable()

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\PaymentStatus;
 use App\Enums\RegistrationPaymentStatus;
+use App\Models\ActivityLog;
 use App\Models\Payment;
 use App\Models\Registration;
 use App\Services\Bkash\BkashClient;
@@ -141,7 +142,7 @@ class PaymentService
      */
     private function withLock(Payment $payment, callable $callback): Payment
     {
-        return DB::transaction(function () use ($payment, $callback) {
+        return ActivityLog::asSystem('bKash', fn () => DB::transaction(function () use ($payment, $callback) {
             /** @var Payment $locked */
             $locked = Payment::whereKey($payment->getKey())->lockForUpdate()->firstOrFail();
 
@@ -150,7 +151,7 @@ class PaymentService
             }
 
             return $callback($locked);
-        });
+        }));
     }
 
     private function settleFromQuery(

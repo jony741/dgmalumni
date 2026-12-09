@@ -14,6 +14,7 @@ use App\Filament\Resources\Registrations\Pages\ListRegistrations;
 use App\Filament\Resources\Registrations\Pages\ViewRegistration;
 use App\Filament\Resources\Registrations\RelationManagers\PaymentsRelationManager;
 use App\Filament\Widgets\RegistrationStats;
+use App\Models\ActivityLog;
 use App\Models\Collector;
 use App\Models\Payment;
 use App\Models\Registration;
@@ -22,7 +23,6 @@ use App\Services\OfflinePaymentService;
 use App\Services\RegistrationCredentials;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Log;
 use Livewire\Livewire;
 use LogicException;
 use Tests\TestCase;
@@ -117,7 +117,7 @@ class AdminPanelTest extends TestCase
         $this->assertSame($this->admin->id, $payment->recorded_by_id);
         $this->assertSame('R-55', $payment->receipt_no);
 
-        // The bundle's volunteer and date are remembered for the next paper form.
+        // The bundle's collector and date are remembered for the next paper form.
         Livewire::test(CreateRegistration::class)
             ->assertSchemaStateSet(['collector_id' => $collector->id, 'registered_at' => '2026-10-05']);
     }
@@ -251,7 +251,6 @@ class AdminPanelTest extends TestCase
 
     public function test_password_reveal_is_logged_and_reset_works(): void
     {
-        Log::spy();
         $registration = Registration::factory()->create();
         $original = RegistrationCredentials::reveal($registration);
         $this->assertMatchesRegularExpression('/^\d{8}$/', $original);
@@ -259,7 +258,7 @@ class AdminPanelTest extends TestCase
         Livewire::test(ViewRegistration::class, ['record' => $registration->id])
             ->mountAction('showPassword')
             ->assertSee($original);
-        Log::shouldHaveReceived('info')->withArgs(fn ($msg) => $msg === 'Registration password revealed')->once();
+        $this->assertSame(1, ActivityLog::where('event', 'password_viewed')->where('subject_id', $registration->id)->where('causer_id', $this->admin->id)->count());
 
         Livewire::test(ViewRegistration::class, ['record' => $registration->id])->callAction('resetPassword');
         $new = RegistrationCredentials::reveal($registration->fresh());
@@ -268,7 +267,7 @@ class AdminPanelTest extends TestCase
         $this->assertFalse(auth('alumni')->validate(['phone' => $registration->phone, 'password' => $original]));
     }
 
-    public function test_payments_ledger_and_volunteer_totals(): void
+    public function test_payments_ledger_and_collector_totals(): void
     {
         $collector = Collector::factory()->create(['name' => 'Hussain']);
         $p1 = $this->paidOffline(collector: $collector);

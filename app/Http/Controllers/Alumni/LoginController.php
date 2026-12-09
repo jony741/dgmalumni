@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Alumni;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Support\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -56,6 +57,7 @@ class LoginController extends Controller
 
         $registration = Auth::guard('alumni')->user();
         $registration->forceFill(['last_login_at' => now()])->saveQuietly();
+        ActivityLog::record($registration, 'login', 'Student logged in');
 
         return redirect()->intended(route('alumni.me'));
     }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Models\Concerns\LogsActivity;
 use Database\Factories\PaymentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Payment extends Model
 {
     /** @use HasFactory<PaymentFactory> */
-    use HasFactory, HasUlids;
+    use HasFactory, HasUlids, LogsActivity;
 
     /**
      * Only the public id is a ULID; the primary key stays an auto-increment.
@@ -79,9 +80,42 @@ class Payment extends Model
         return $this->hasMany(BkashApiLog::class);
     }
 
+    /**
+     * Offline payments are logged fully. Online bKash attempts go through many automatic
+     * steps; only the moment one completes is worth a log entry.
+     */
+    public function shouldLogActivity(string $event): bool
+    {
+        if ($this->isOffline()) {
+            return true;
+        }
+
+        return $event === 'updated' && $this->wasChanged('status') && $this->isCompleted();
+    }
+
+    protected function activityDescription(string $event, array $changes): string
+    {
+        $method = $this->method?->getLabel() ?? 'Payment';
+
+        return match (true) {
+            ! $this->isOffline() => 'bKash payment completed'.($this->trx_id ? ' (TrxID '.$this->trx_id.')' : ''),
+            $event === 'created' => "Offline payment recorded ({$method})",
+            $event === 'deleted' => "Offline payment undone ({$method})",
+            default => "Offline payment updated ({$method})",
+        };
+    }
+
+    public function activityLabel(): string
+    {
+        $registration = $this->registration;
+
+        return trim(($registration?->reg_no ?? 'Payment').' · ৳'.number_format((float) $this->amount).' · '.($this->trx_id ?? $this->receipt_no ?? $this->invoice_number), ' ·');
+    }
+
     public function isOffline(): bool
     {
-        return $this->method !== PaymentMethod::BkashGateway;
+        // A freshly created gateway payment may not have the column default loaded yet.
+        return ($this->method ?? PaymentMethod::BkashGateway) !== PaymentMethod::BkashGateway;
     }
 
     public function isCompleted(): bool

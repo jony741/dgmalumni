@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\PaymentStatus;
 use App\Enums\RegistrationPaymentStatus;
 use App\Http\Controllers\PaymentController;
+use App\Models\ActivityLog;
 use App\Models\BkashApiLog;
 use App\Models\Payment;
 use App\Models\Registration;
@@ -131,6 +132,15 @@ class BkashPaymentTest extends TestCase
         $this->assertSame(RegistrationPaymentStatus::Paid, $registration->fresh()->payment_status);
 
         $this->get(PaymentController::resultUrl($payment))->assertOk()->assertSee($payment->trx_id)->assertSee('জাযাকাল্লাহু খাইরান');
+
+        // Logged as done by bKash, with the fee change on the registration; the many gateway steps are not.
+        $log = ActivityLog::where('subject_type', $payment->getMorphClass())->sole();
+        $this->assertSame('bKash', $log->causer_name);
+        $this->assertNull($log->causer_id);
+        $this->assertStringContainsString($payment->trx_id, $log->description);
+        $fee = ActivityLog::where('subject_type', $registration->getMorphClass())->where('subject_id', $registration->id)->where('event', 'updated')->sole();
+        $this->assertSame(['old' => 'unpaid', 'new' => 'paid'], $fee->changes['payment_status']);
+        $this->assertSame('bKash', $fee->causer_name);
     }
 
     public function test_token_is_granted_once_and_reused(): void

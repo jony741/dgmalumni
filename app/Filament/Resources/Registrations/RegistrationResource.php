@@ -6,6 +6,7 @@ use App\Filament\Resources\Registrations\Pages\CreateRegistration;
 use App\Filament\Resources\Registrations\Pages\EditRegistration;
 use App\Filament\Resources\Registrations\Pages\ListRegistrations;
 use App\Filament\Resources\Registrations\Pages\ViewRegistration;
+use App\Filament\Resources\Registrations\RelationManagers\HistoryRelationManager;
 use App\Filament\Resources\Registrations\RelationManagers\PaymentsRelationManager;
 use App\Filament\Resources\Registrations\Schemas\RegistrationForm;
 use App\Filament\Resources\Registrations\Schemas\RegistrationInfolist;
@@ -51,6 +52,7 @@ class RegistrationResource extends Resource
     {
         return [
             PaymentsRelationManager::class,
+            HistoryRelationManager::class,
         ];
     }
 

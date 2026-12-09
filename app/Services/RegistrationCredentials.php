@@ -2,10 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\ActivityLog;
 use App\Models\Registration;
 use App\Support\Bangla;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
@@ -50,7 +50,7 @@ class RegistrationCredentials
         }
 
         if ($adminId !== null) {
-            Log::info('Registration password revealed', ['registration' => $registration->reg_no, 'admin' => $adminId]);
+            self::logView($registration);
         }
 
         try {
@@ -68,9 +68,27 @@ class RegistrationCredentials
         $password = self::assignGenerated($registration);
         $registration->save();
 
-        Log::info('Registration password reset', ['registration' => $registration->reg_no, 'admin' => $adminId]);
-
         return $password;
+    }
+
+    /**
+     * Note in the activity log that an admin looked at the password (once a minute at most,
+     * as the modal may render more than once).
+     */
+    private static function logView(Registration $registration): void
+    {
+        [$causer] = ActivityLog::currentCauser();
+
+        $recent = ActivityLog::query()
+            ->where('event', 'password_viewed')
+            ->where('subject_type', $registration->getMorphClass())->where('subject_id', $registration->getKey())
+            ->where('causer_type', $causer?->getMorphClass())->where('causer_id', $causer?->getKey())
+            ->where('created_at', '>=', now()->subMinute())
+            ->exists();
+
+        if (! $recent) {
+            ActivityLog::record($registration, 'password_viewed', 'Admin viewed login password');
+        }
     }
 
     /**

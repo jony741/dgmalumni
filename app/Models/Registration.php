@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\PaymentStatus;
 use App\Enums\RegistrationPaymentStatus;
 use App\Enums\RegistrationSource;
+use App\Models\Concerns\LogsActivity;
 use App\Services\RegistrationCredentials;
 use Database\Factories\RegistrationFactory;
 use Illuminate\Auth\Authenticatable;
@@ -29,7 +30,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Registration extends Model implements AuthenticatableContract
 {
     /** @use HasFactory<RegistrationFactory> */
-    use Authenticatable, HasFactory, HasUlids, SoftDeletes;
+    use Authenticatable, HasFactory, HasUlids, LogsActivity, SoftDeletes;
 
     public const CLASSES = ['ইবতেদায়ী', 'দাখিল', 'আলিম', 'অন্যান্য'];
 
@@ -172,6 +173,21 @@ class Registration extends Model implements AuthenticatableContract
     public function scopeUnpaid(Builder $query): void
     {
         $query->where('payment_status', RegistrationPaymentStatus::Unpaid);
+    }
+
+    /**
+     * Everything that happened to this registration and its payments.
+     *
+     * @return HasMany<ActivityLog, $this>
+     */
+    public function history(): HasMany
+    {
+        return $this->hasMany(ActivityLog::class);
+    }
+
+    public function activityLabel(): string
+    {
+        return ($this->reg_no ?? ($this->id ? self::formatRegNo($this->id) : 'New')).' · '.$this->name;
     }
 
     public function photoUrl(): ?string

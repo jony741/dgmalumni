@@ -22,9 +22,9 @@ class CollectorResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
-    protected static ?string $modelLabel = 'volunteer';
+    protected static ?string $modelLabel = 'collector';
 
-    protected static ?string $navigationLabel = 'Volunteers';
+    protected static ?string $navigationLabel = 'Collectors';
 
     protected static ?string $recordTitleAttribute = 'name';
 

@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  */
 class CreateRegistration extends CreateRecord
 {
-    /** Session prefix for values kept between forms (one bundle = one volunteer). */
+    /** Session prefix for values kept between forms (one bundle = one collector). */
     public const REMEMBER = 'admin.offline.';
 
     protected static string $resource = RegistrationResource::class;
@@ -50,7 +50,7 @@ class CreateRegistration extends CreateRecord
         ];
         unset($data['paid'], $data['payment_method'], $data['paid_on'], $data['receipt_no']);
 
-        // Remember the bundle's volunteer, date and payment method for the next form.
+        // Remember the bundle's collector, date and payment method for the next form.
         session()->put([
             self::REMEMBER.'collector_id' => $data['collector_id'] ?? null,
             self::REMEMBER.'registered_at' => $data['registered_at'] ?? null,

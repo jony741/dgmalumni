@@ -61,7 +61,7 @@ class RegistrationsTable
                 TextColumn::make('form_no')->label('Form no.')->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('profession')->label('Profession')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('location')->label('Location')->toggleable(isToggledHiddenByDefault: true),
-                IconColumn::make('volunteer')->label('Volunteer')->boolean()->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('volunteer')->label('Wants to volunteer')->boolean()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('source')->label('Source')->options(RegistrationSource::class),
