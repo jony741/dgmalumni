@@ -18,12 +18,10 @@ use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\Summarizers\Count;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
@@ -61,7 +59,6 @@ class RegistrationsTable
                 TextColumn::make('form_no')->label('Form no.')->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('profession')->label('Profession')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('location')->label('Location')->toggleable(isToggledHiddenByDefault: true),
-                IconColumn::make('volunteer')->label('Wants to volunteer')->boolean()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('source')->label('Source')->options(RegistrationSource::class),
@@ -78,7 +75,6 @@ class RegistrationsTable
                     )),
                 SelectFilter::make('location')->label('Location')
                     ->options(array_combine(Registration::LOCATIONS, Registration::LOCATIONS)),
-                TernaryFilter::make('volunteer')->label('Wants to volunteer'),
                 Filter::make('registered_at')->label('Registration date')
                     ->schema([
                         DatePicker::make('from')->label('Registered from'),

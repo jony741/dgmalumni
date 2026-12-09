@@ -30,9 +30,7 @@ class RegistrationInfolist
                         TextEntry::make('profession')->label('Profession')->placeholder('—'),
                         TextEntry::make('location')->label('Location')->placeholder('—'),
                         TextEntry::make('address')->label('Address')->placeholder('—'),
-                        IconEntry::make('volunteer')->label('Wants to volunteer')->boolean(),
                         IconEntry::make('show_phone_to_batch')->label('Phone visible to batch')->boolean(),
-                        TextEntry::make('memory')->label('Memory')->placeholder('—')->columnSpanFull(),
                         TextEntry::make('notes')->label('Admin notes')->placeholder('—')->columnSpanFull(),
                     ]),
                 Grid::make(1)

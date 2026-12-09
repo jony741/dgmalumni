@@ -90,12 +90,10 @@ class RegistrationForm
                     ->collapsed(fn (string $operation) => $operation === 'create')
                     ->schema([
                         Section::make('Paper form')->columns(3)->visibleOn('edit')->schema(self::paperFields())->columnSpanFull(),
-                        Toggle::make('volunteer')->label('Wants to join the organising team'),
                         Toggle::make('show_phone_to_batch')->label('Show phone to batchmates'),
                         FileUpload::make('photo_path')->label('Photo')
                             ->image()->disk('public')->directory('registrations')
                             ->maxSize(4096)->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp']),
-                        Textarea::make('memory')->label('Memory (for the souvenir)')->rows(3)->maxLength(3000),
                         Textarea::make('notes')->label('Admin notes (not shown to the alumnus)')->rows(3)->maxLength(2000)->columnSpanFull(),
                     ]),
             ]);

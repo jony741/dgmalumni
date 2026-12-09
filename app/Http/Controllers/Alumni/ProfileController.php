@@ -17,7 +17,7 @@ class ProfileController extends Controller
      * Fields an alumnus may change about themselves. Phone (login), class, batch
      * and payment are deliberately absent: only admins change those.
      */
-    private const EDITABLE = ['name', 'father_name', 'address', 'profession', 'location', 'whatsapp', 'memory', 'show_phone_to_batch'];
+    private const EDITABLE = ['name', 'father_name', 'address', 'profession', 'location', 'whatsapp', 'show_phone_to_batch'];
 
     public function edit(Request $request): View
     {
@@ -43,7 +43,6 @@ class ProfileController extends Controller
             'profession' => ['nullable', 'string', 'max:255'],
             'location' => ['nullable', Rule::in(Registration::LOCATIONS)],
             'whatsapp' => ['nullable', 'string', 'max:20'],
-            'memory' => ['nullable', 'string', 'max:3000'],
             'show_phone_to_batch' => ['boolean'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ], [

@@ -50,8 +50,6 @@
             @endforeach
           </select><div class="err">{{ $errors->first('location') }}</div></div>
         <div class="f full{{ $bad('photo') }}"><label for="photo">আপনার ছবি (ঐচ্ছিক)</label><input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp"><div class="err">{{ $errors->first('photo') }}</div></div>
-        <div class="f full{{ $bad('memory') }}"><label for="memory">মাদ্রাসা নিয়ে একটি স্মৃতি (স্মরণিকার জন্য, ঐচ্ছিক)</label><textarea id="memory" name="memory">{{ old('memory') }}</textarea><div class="err">{{ $errors->first('memory') }}</div></div>
-        <div class="f full"><label class="check"><input type="checkbox" name="volunteer" value="1" @checked(old('volunteer'))> আমি আয়োজক টিমে যুক্ত হয়ে সরাসরি কাজ করতে আগ্রহী</label></div>
       </div>
       @if ($paymentsEnabled)
         @include('partials.fee-note', ['fee' => $fee])

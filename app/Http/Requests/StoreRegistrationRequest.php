@@ -27,7 +27,6 @@ class StoreRegistrationRequest extends FormRequest
             'batch' => Phone::asciiDigits(trim((string) $this->input('batch'))),
             'phone' => Phone::normalise($this->input('phone')),
             'whatsapp' => Phone::normalise($this->input('whatsapp')),
-            'volunteer' => $this->boolean('volunteer'),
         ]);
     }
 
@@ -49,8 +48,6 @@ class StoreRegistrationRequest extends FormRequest
             'profession' => ['nullable', 'string', 'max:255'],
             'location' => ['nullable', Rule::in(Registration::LOCATIONS)],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
-            'memory' => ['nullable', 'string', 'max:3000'],
-            'volunteer' => ['boolean'],
         ];
     }
 
@@ -73,7 +70,6 @@ class StoreRegistrationRequest extends FormRequest
             'photo.image' => 'শুধু ছবি (JPG, PNG, WEBP) আপলোড করুন',
             'photo.mimes' => 'শুধু ছবি (JPG, PNG, WEBP) আপলোড করুন',
             'photo.max' => 'ছবির আকার ৪ MB-এর কম হতে হবে',
-            'memory.max' => 'স্মৃতি ৩০০০ অক্ষরের মধ্যে লিখুন',
             '*.max' => 'লেখা অনেক বড় হয়ে গেছে',
         ];
     }

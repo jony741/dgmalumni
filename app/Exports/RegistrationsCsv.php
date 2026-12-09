@@ -15,7 +15,7 @@ class RegistrationsCsv
     private const HEADERS = [
         'Reg No', 'Name', "Father's name", 'Mobile', 'WhatsApp', 'Class', 'Batch', 'Profession',
         'Location', 'Address', 'Source', 'Fee', 'Method', 'Amount', 'TrxID / Receipt',
-        'Collected by', 'Registered', 'Paid at', 'Wants to volunteer', 'Form no', 'Notes',
+        'Collected by', 'Registered', 'Paid at', 'Form no', 'Notes',
     ];
 
     /**
@@ -70,7 +70,6 @@ class RegistrationsCsv
             $r->collector?->name,
             $r->registered_at?->format('Y-m-d'),
             $r->paid_at?->format('Y-m-d H:i'),
-            $r->volunteer ? 'Yes' : 'No',
             $r->form_no,
             $r->notes,
         ];

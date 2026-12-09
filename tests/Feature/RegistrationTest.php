@@ -27,8 +27,6 @@ class RegistrationTest extends TestCase
             'whatsapp' => '+8801912345678',
             'profession' => 'শিক্ষকতা',
             'location' => 'প্রবাসে',
-            'memory' => 'অনেক সুন্দর স্মৃতি',
-            'volunteer' => '1',
         ], $overrides);
     }
 
@@ -47,7 +45,6 @@ class RegistrationTest extends TestCase
         $this->assertSame('01812345678', $registration->phone);
         $this->assertSame('01912345678', $registration->whatsapp);
         $this->assertSame('2005', $registration->batch);
-        $this->assertTrue($registration->volunteer);
         Storage::disk('public')->assertExists($registration->photo_path);
 
         $this->followingRedirects()->get('/register')->assertSee('জাযাকাল্লাহু খাইরান');
@@ -64,7 +61,6 @@ class RegistrationTest extends TestCase
 
         $registration = Registration::sole();
         $this->assertSame('01712345678', $registration->phone);
-        $this->assertFalse($registration->volunteer);
     }
 
     public function test_required_fields_are_validated(): void

@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
     'name', 'father_name', 'address', 'last_class', 'batch', 'phone',
-    'whatsapp', 'profession', 'location', 'photo_path', 'memory', 'volunteer',
+    'whatsapp', 'profession', 'location', 'photo_path',
     'source', 'form_no', 'collector_id', 'registered_at', 'notes', 'show_phone_to_batch',
 ])]
 #[Hidden(['password', 'password_encrypted', 'remember_token'])]

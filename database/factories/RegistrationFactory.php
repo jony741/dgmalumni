@@ -27,8 +27,6 @@ class RegistrationFactory extends Factory
             'whatsapp' => null,
             'profession' => fake()->jobTitle(),
             'location' => fake()->randomElement(Registration::LOCATIONS),
-            'memory' => null,
-            'volunteer' => fake()->boolean(),
         ];
     }
 }
