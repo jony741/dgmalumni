@@ -1,0 +1,12 @@
+{
+  "name": "সুবর্ণজয়ন্তী উদযাপন — দারোগারহাট আবুল কাশেম ইসলামিয়া আলিম মাদ্রাসা",
+  "short_name": "সুবর্ণজয়ন্তী",
+  "icons": [
+    { "src": "/assets/images/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/images/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "theme_color": "#0d3b2e",
+  "background_color": "#0d3b2e",
+  "display": "standalone",
+  "start_url": "/"
+}
