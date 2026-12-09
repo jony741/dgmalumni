@@ -49,7 +49,7 @@
               <option value="{{ $location }}" @selected(old('location') === $location)>{{ $location }}</option>
             @endforeach
           </select><div class="err">{{ $errors->first('location') }}</div></div>
-        <div class="f full{{ $bad('photo') }}"><label for="photo">আপনার ছবি (ঐচ্ছিক)</label><input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp"><div class="err">{{ $errors->first('photo') }}</div></div>
+        @include('partials.photo-input', ['label' => 'আপনার ছবি (ঐচ্ছিক)'])
       </div>
       @if ($paymentsEnabled)
         @include('partials.fee-note', ['fee' => $fee])

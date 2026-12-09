@@ -22,6 +22,7 @@ class ViewRegistration extends ViewRecord
         return [
             RegistrationActions::recordPayment(),
             RegistrationActions::whatsapp(),
+            RegistrationActions::changePhoto(),
             ActionGroup::make([
                 RegistrationActions::showPassword(),
                 RegistrationActions::copyDetails(),

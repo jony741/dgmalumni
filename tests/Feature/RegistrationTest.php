@@ -35,7 +35,7 @@ class RegistrationTest extends TestCase
         Storage::fake('public');
 
         $this->post('/register', $this->validData([
-            'photo' => UploadedFile::fake()->image('me.jpg'),
+            'photo' => UploadedFile::fake()->image('me.jpg', 800, 1000),
         ]))
             ->assertRedirect('/register')
             ->assertSessionHas('registered');

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Registrations;
 
 use App\Enums\PaymentMethod;
+use App\Filament\Resources\Registrations\Schemas\RegistrationForm;
 use App\Models\Registration;
 use App\Services\OfflinePaymentService;
 use App\Services\RegistrationCredentials;
@@ -60,6 +61,22 @@ class RegistrationActions
                 }
 
                 Notification::make()->title("Payment recorded for {$record->name}")->success()->send();
+            });
+    }
+
+    public static function changePhoto(): Action
+    {
+        return Action::make('changePhoto')
+            ->label(fn (Registration $record) => $record->photo_path ? 'Change photo' : 'Add photo')
+            ->icon(Heroicon::OutlinedCamera)
+            ->color('gray')
+            ->modalHeading(fn (Registration $record) => "Photo — {$record->name}")
+            ->modalWidth('md')
+            ->fillForm(fn (Registration $record) => ['photo_path' => $record->photo_path])
+            ->schema([RegistrationForm::photoUpload()->label('')])
+            ->action(function (Registration $record, array $data) {
+                $record->update(['photo_path' => $data['photo_path'] ?? null]);
+                Notification::make()->title($record->photo_path ? 'Photo saved' : 'Photo removed')->success()->send();
             });
     }
 

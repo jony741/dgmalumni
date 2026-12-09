@@ -31,7 +31,7 @@
               <option value="{{ $location }}" @selected(old('location', $me->location) === $location)>{{ $location }}</option>
             @endforeach
           </select><div class="err">{{ $errors->first('location') }}</div></div>
-        <div class="f full{{ $bad('photo') }}"><label for="photo">ছবি {{ $me->photo_path ? '(নতুন ছবি দিলে পুরোনোটি বদলে যাবে)' : '' }}</label><input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp"><div class="err">{{ $errors->first('photo') }}</div></div>
+        @include('partials.photo-input', ['label' => 'আপনার ছবি', 'current' => $me->photoUrl()])
         <div class="f full"><label class="check"><input type="checkbox" name="show_phone_to_batch" value="1" @checked(old('show_phone_to_batch', $me->show_phone_to_batch))> আমার মোবাইল / হোয়াটসঅ্যাপ নম্বর আমার ব্যাচের অন্যরা দেখতে পারবে</label></div>
       </div>
       <div class="cta"><button class="btn btn-gold" type="submit">সংরক্ষণ করুন</button></div>

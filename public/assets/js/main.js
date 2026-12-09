@@ -194,6 +194,39 @@
     form.addEventListener("input", e => e.target.closest(".f")?.classList.remove("invalid"));
   }
 
+  // photo picker: preview the chosen photo at once and check type / size / dimensions before upload
+  document.querySelectorAll("[data-photo-pick]").forEach(box => {
+    const input = box.querySelector(".pp-input"), img = box.querySelector("[data-pp-img]"),
+      empty = box.querySelector("[data-pp-empty]"), name = box.querySelector("[data-pp-name]"),
+      clear = box.querySelector("[data-pp-clear]"), btn = box.querySelector("[data-pp-btn]"),
+      field = box.closest(".f"), err = field.querySelector("[data-pp-err]");
+    const maxBytes = +box.dataset.maxBytes, minPx = +box.dataset.minPx, original = img.dataset.original;
+    let url = null;
+    const show = src => { img.hidden = !src; empty.hidden = !!src; if (src) img.src = src; btn.textContent = src ? btn.dataset.change : btn.dataset.choose; };
+    const fail = msg => { input.value = ""; reset(); err.textContent = msg; field.classList.add("invalid"); };
+    const reset = () => { if (url) URL.revokeObjectURL(url); url = null; show(original); name.hidden = true; clear.hidden = true; };
+    const mb = b => bn((b / 1048576).toFixed(1)) + " MB";
+    clear.addEventListener("click", () => { input.value = ""; reset(); field.classList.remove("invalid"); });
+    input.addEventListener("change", () => {
+      const file = input.files[0];
+      field.classList.remove("invalid");
+      if (!file) return reset();
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return fail("শুধু ছবি (JPG, PNG, WEBP) আপলোড করুন");
+      if (file.size > maxBytes) return fail("ছবির আকার " + mb(file.size) + " — ৪ MB-এর কম হতে হবে");
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(file);
+      const probe = new Image();
+      probe.onload = () => {
+        if (probe.naturalWidth < minPx || probe.naturalHeight < minPx) return fail("ছবিটি খুব ছোট — কমপক্ষে ৩০০×৩০০ পিক্সেলের স্পষ্ট ছবি দিন");
+        show(url);
+        name.textContent = "✓ " + file.name + " (" + mb(file.size) + ")";
+        name.hidden = false; clear.hidden = false;
+      };
+      probe.onerror = () => fail("ছবিটি খোলা যাচ্ছে না, অন্য একটি ছবি দিন");
+      probe.src = url;
+    });
+  });
+
   // forms that must only be submitted once (e.g. start bKash payment)
   document.querySelectorAll("form[data-once]").forEach(f => f.addEventListener("submit", e => {
     if (f.dataset.sent) { e.preventDefault(); return; }

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Registration;
 use App\Support\Phone;
+use App\Support\Photo;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -47,7 +48,7 @@ class StoreRegistrationRequest extends FormRequest
             'whatsapp' => ['nullable', 'string', 'max:20'],
             'profession' => ['nullable', 'string', 'max:255'],
             'location' => ['nullable', Rule::in(Registration::LOCATIONS)],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'photo' => Photo::rules(),
         ];
     }
 
@@ -67,9 +68,7 @@ class StoreRegistrationRequest extends FormRequest
             'phone.regex' => 'সঠিক মোবাইল নম্বর দিন',
             'phone.unique' => 'এই মোবাইল নম্বর দিয়ে আগেই নিবন্ধন করা হয়েছে',
             'location.in' => 'একটি বাছাই করুন',
-            'photo.image' => 'শুধু ছবি (JPG, PNG, WEBP) আপলোড করুন',
-            'photo.mimes' => 'শুধু ছবি (JPG, PNG, WEBP) আপলোড করুন',
-            'photo.max' => 'ছবির আকার ৪ MB-এর কম হতে হবে',
+            ...Photo::messages(),
             '*.max' => 'লেখা অনেক বড় হয়ে গেছে',
         ];
     }

@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Alumni;
 use App\Http\Controllers\Controller;
 use App\Models\Registration;
 use App\Support\Phone;
+use App\Support\Photo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -44,25 +44,19 @@ class ProfileController extends Controller
             'location' => ['nullable', Rule::in(Registration::LOCATIONS)],
             'whatsapp' => ['nullable', 'string', 'max:20'],
             'show_phone_to_batch' => ['boolean'],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'photo' => Photo::rules(),
         ], [
             'name.required' => 'নাম লিখুন',
             'location.in' => 'একটি বাছাই করুন',
-            'photo.image' => 'শুধু ছবি (JPG, PNG, WEBP) আপলোড করুন',
-            'photo.mimes' => 'শুধু ছবি (JPG, PNG, WEBP) আপলোড করুন',
-            'photo.max' => 'ছবির আকার ৪ MB-এর কম হতে হবে',
+            ...Photo::messages(),
             '*.max' => 'লেখা অনেক বড় হয়ে গেছে',
         ]);
 
         $changes = array_intersect_key($data, array_flip(self::EDITABLE));
 
         if ($request->hasFile('photo')) {
-            $old = $me->photo_path;
-            $changes['photo_path'] = $request->file('photo')->store('registrations', 'public');
-
-            if ($old) {
-                Storage::disk('public')->delete($old);
-            }
+            // The old file is kept so the activity log can show the before / after photos.
+            $changes['photo_path'] = Photo::store($request->file('photo'));
         }
 
         $me->forceFill($changes)->save();

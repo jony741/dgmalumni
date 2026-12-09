@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreRegistrationRequest;
 use App\Models\Registration;
+use App\Support\Photo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -24,7 +25,7 @@ class RegistrationController extends Controller
         $data = $request->safe()->except('photo');
 
         if ($request->hasFile('photo')) {
-            $data['photo_path'] = $request->file('photo')->store('registrations', 'public');
+            $data['photo_path'] = Photo::store($request->file('photo'));
         }
 
         $registration = Registration::create($data);

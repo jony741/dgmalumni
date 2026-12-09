@@ -18,6 +18,7 @@ use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\Summarizers\Count;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -30,6 +31,18 @@ use Illuminate\Database\Eloquent\Collection;
 
 class RegistrationsTable
 {
+    /**
+     * Placeholder avatar with the person's first letter, for rows without a photo.
+     */
+    public static function initialAvatar(?string $name): string
+    {
+        $letter = e(mb_substr(trim((string) $name), 0, 1) ?: '?');
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#0d3b2e"/>'
+            .'<text x="20" y="26.5" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#f6dc96">'.$letter.'</text></svg>';
+
+        return 'data:image/svg+xml;base64,'.base64_encode($svg);
+    }
+
     public static function configure(Table $table): Table
     {
         return $table
@@ -37,6 +50,9 @@ class RegistrationsTable
             ->defaultSort('registered_at', 'desc')
             ->striped()
             ->columns([
+                ImageColumn::make('photo_path')->label('Photo')->disk('public')->visibility('public')
+                    ->circular()->imageSize(44)
+                    ->defaultImageUrl(fn (Registration $r) => self::initialAvatar($r->name)),
                 TextColumn::make('reg_no')->label('Reg. no.')->searchable()->sortable()->toggleable(),
                 TextColumn::make('name')->label('Name')->searchable()->sortable()->weight('medium')
                     ->description(fn (Registration $r) => $r->father_name ? 'Father: '.$r->father_name : null)

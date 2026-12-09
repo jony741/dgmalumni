@@ -6,6 +6,7 @@ use App\Enums\PaymentMethod;
 use App\Filament\Resources\Registrations\Pages\CreateRegistration;
 use App\Models\Registration;
 use App\Support\Phone;
+use App\Support\Photo;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -16,6 +17,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
  * Field order follows the paper registration form, so 300 forms can be typed quickly.
@@ -45,6 +47,7 @@ class RegistrationForm
                             ->helperText('Needed for login and online payment.'),
                         self::phoneInput('whatsapp', 'WhatsApp')->rule('max:20'),
                         TextInput::make('profession')->label('Profession')->maxLength(255),
+                        self::photoUpload()->columnSpanFull(),
                     ]),
 
                 Section::make('Madrasa')
@@ -91,12 +94,31 @@ class RegistrationForm
                     ->schema([
                         Section::make('Paper form')->columns(3)->visibleOn('edit')->schema(self::paperFields())->columnSpanFull(),
                         Toggle::make('show_phone_to_batch')->label('Show phone to batchmates'),
-                        FileUpload::make('photo_path')->label('Photo')
-                            ->image()->disk('public')->directory('registrations')
-                            ->maxSize(4096)->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp']),
                         Textarea::make('notes')->label('Admin notes (not shown to the alumnus)')->rows(3)->maxLength(2000)->columnSpanFull(),
                     ]),
             ]);
+    }
+
+    /**
+     * Standard registration photo: JPG/PNG/WEBP, max 4 MB, at least 300×300 px,
+     * cropped square and saved as a 600×600 JPEG (see App\Support\Photo).
+     */
+    public static function photoUpload(string $field = 'photo_path'): FileUpload
+    {
+        return FileUpload::make($field)->label('Photo')
+            ->image()
+            ->avatar()
+            ->imageEditor()
+            ->circleCropper()
+            ->disk('public')
+            ->directory(Photo::DIRECTORY)
+            ->visibility('public')
+            ->maxSize(Photo::MAX_KB)
+            ->acceptedFileTypes(Photo::MIMES)
+            ->rule('dimensions:min_width='.Photo::MIN_PX.',min_height='.Photo::MIN_PX)
+            ->validationMessages(['dimensions' => 'The photo is too small. Use a clear photo of at least '.Photo::MIN_PX.'×'.Photo::MIN_PX.' pixels.'])
+            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file) => Photo::store($file))
+            ->helperText('Recent, clear face photo (passport style). JPG, PNG or WEBP, max 4 MB. Saved as a square.');
     }
 
     /**
