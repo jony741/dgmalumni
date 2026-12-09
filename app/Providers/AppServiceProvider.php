@@ -25,5 +25,12 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->isProduction()) {
             URL::forceScheme('https');
         }
+
+        // Uploaded photos are served from the address the visitor is actually using.
+        // If APP_URL says "localhost" but the admin opens "127.0.0.1" (or www vs no-www),
+        // the browser blocks the photo as cross-site and the admin upload box spins forever.
+        if (! $this->app->runningInConsole()) {
+            config(['filesystems.disks.public.url' => url('storage')]);
+        }
     }
 }

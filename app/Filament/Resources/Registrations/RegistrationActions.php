@@ -73,7 +73,7 @@ class RegistrationActions
             ->modalHeading(fn (Registration $record) => "Photo — {$record->name}")
             ->modalWidth('md')
             ->fillForm(fn (Registration $record) => ['photo_path' => $record->photo_path])
-            ->schema([RegistrationForm::photoUpload()->label('')])
+            ->schema([RegistrationForm::photoUpload()->hiddenLabel()])
             ->action(function (Registration $record, array $data) {
                 $record->update(['photo_path' => $data['photo_path'] ?? null]);
                 Notification::make()->title($record->photo_path ? 'Photo saved' : 'Photo removed')->success()->send();
