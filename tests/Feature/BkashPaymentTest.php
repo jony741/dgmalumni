@@ -9,6 +9,8 @@ use App\Models\ActivityLog;
 use App\Models\BkashApiLog;
 use App\Models\Payment;
 use App\Models\Registration;
+use App\Services\Bkash\BkashClient;
+use App\Services\Bkash\BkashException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -366,5 +368,88 @@ class BkashPaymentTest extends TestCase
         $this->get('/register/pay')->assertNotFound();
         $this->get(PaymentController::payUrl($registration))->assertNotFound();
         $this->get('/register')->assertDontSee('bKash');
+    }
+
+    public function test_newer_field_spellings_from_bkash_are_accepted(): void
+    {
+        $this->fakeBkash(
+            execute: ['trxID' => null, 'trxId' => 'TRXNEWSPELL'],
+            create: ['bkashURL' => null, 'bKashURL' => 'https://ui.sbdynamic.pay.bka.sh/?paymentId=X'],
+        );
+        $registration = Registration::factory()->create();
+
+        $payment = $this->startPayment($registration);
+        $this->bkashReturn($payment);
+
+        $payment->refresh();
+        $this->assertSame(PaymentStatus::Completed, $payment->status);
+        $this->assertSame('TRXNEWSPELL', $payment->trx_id);
+    }
+
+    public function test_production_refuses_sandbox_address_or_missing_credentials(): void
+    {
+        Http::fake();
+        Log::spy();
+        $this->app['env'] = 'production';
+
+        foreach ([
+            ['base_url' => 'https://sbdynamic.pay.bka.sh/v1'],
+            ['base_url' => 'https://dynamic.pay.bka.sh/v1', 'app_secret' => null],
+        ] as $override) {
+            $client = new BkashClient(array_merge(config('bkash'), $override));
+
+            try {
+                $client->token();
+                $this->fail('bKash call should have been refused.');
+            } catch (BkashException $e) {
+                $this->assertSame('config', $e->bkashCode);
+            }
+        }
+
+        Http::assertNothingSent();
+        Log::shouldHaveReceived('critical')->withArgs(fn ($msg) => str_contains($msg, 'bKash payments blocked'))->twice();
+
+        // The real production address with all credentials passes the guard.
+        $this->assertSame([], BkashClient::configProblems(array_merge(config('bkash'), ['base_url' => 'https://dynamic.pay.bka.sh/v1']), true));
+    }
+
+    public function test_readiness_check_command(): void
+    {
+        config(['bkash.app_key' => 'key123456', 'bkash.app_secret' => 'very-secret-value', 'bkash.username' => 'user1234', 'bkash.password' => 'pass1234']);
+
+        $this->artisan('bkash:check')
+            ->expectsOutputToContain('bkash:reconcile scheduled')
+            ->doesntExpectOutputToContain('very-secret-value')
+            ->assertSuccessful();
+
+        config(['bkash.app_secret' => null]);
+        $this->artisan('bkash:check')->expectsOutputToContain('BKASH_APP_SECRET set')->assertFailed();
+
+        $this->app['env'] = 'production';
+        config(['bkash.app_secret' => 'x', 'bkash.base_url' => 'https://sbdynamic.pay.bka.sh/v1']);
+        $this->artisan('bkash:check')->expectsOutputToContain('site is in production but BKASH_BASE_URL is the sandbox')->assertFailed();
+    }
+
+    public function test_evidence_export_contains_each_api_without_secrets(): void
+    {
+        foreach (['grant_token', 'create', 'execute', 'query', 'search'] as $endpoint) {
+            BkashApiLog::create([
+                'endpoint' => $endpoint, 'http_status' => 200, 'duration_ms' => 100,
+                'request' => ['app_secret' => 'TOP-SECRET', 'paymentId' => 'P1'],
+                'response' => ['id_token' => 'TOKEN-VALUE', 'transactionStatus' => 'Completed'],
+            ]);
+        }
+        BkashApiLog::create(['endpoint' => 'execute', 'http_status' => 400, 'request' => [], 'response' => ['externalCode' => '2056', 'errorMessageEn' => 'Invalid Payment State']]);
+
+        $path = sys_get_temp_dir().'/bkash-evidence-test.json';
+        $this->artisan('bkash:evidence', ['--path' => $path])->assertSuccessful();
+
+        $json = file_get_contents($path);
+        $data = json_decode($json, true);
+        $this->assertSame(['grant_token', 'create', 'execute', 'query', 'search', 'error_example'], array_keys($data['samples']));
+        $this->assertStringNotContainsString('TOP-SECRET', $json);
+        $this->assertStringNotContainsString('TOKEN-VALUE', $json);
+        $this->assertSame('2056', $data['samples']['error_example']['response']['externalCode']);
+        @unlink($path);
     }
 }

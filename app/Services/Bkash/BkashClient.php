@@ -109,6 +109,61 @@ class BkashClient
         });
     }
 
+    /**
+     * What is wrong with this configuration for taking payments, as readable sentences.
+     * In production a sandbox address, a non-https address or a missing credential is never allowed.
+     *
+     * @param  array<string, mixed>  $config
+     * @return list<string>
+     */
+    public static function configProblems(array $config, bool $production): array
+    {
+        $problems = [];
+
+        foreach (['username', 'password', 'app_key', 'app_secret'] as $key) {
+            if (blank($config[$key] ?? null)) {
+                $problems[] = 'BKASH_'.strtoupper($key).' is not set.';
+            }
+        }
+
+        $url = (string) ($config['base_url'] ?? '');
+
+        if (! str_starts_with($url, 'https://')) {
+            $problems[] = 'BKASH_BASE_URL must start with https://.';
+        }
+
+        if ($production && self::isSandboxUrl($url)) {
+            $problems[] = 'BKASH_BASE_URL is the bKash SANDBOX address, but the site is in production. Use the production URL from bKash.';
+        }
+
+        return $problems;
+    }
+
+    public static function isSandboxUrl(string $url): bool
+    {
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+
+        return str_contains($host, 'sandbox') || str_starts_with($host, 'sb');
+    }
+
+    /**
+     * Refuse to talk to bKash with a configuration that could take real students' money wrongly.
+     */
+    private function assertUsable(): void
+    {
+        if (! app()->isProduction()) {
+            return;
+        }
+
+        $problems = self::configProblems($this->config, true);
+
+        if ($problems !== []) {
+            Log::critical('bKash payments blocked: configuration is not ready for production', ['problems' => $problems]);
+
+            throw new BkashException('bKash is not configured for production: '.implode(' ', $problems), 'config');
+        }
+    }
+
     public function forgetToken(): void
     {
         Cache::forget(self::TOKEN_CACHE_KEY);
@@ -156,6 +211,8 @@ class BkashClient
      */
     private function send(string $endpoint, array $body, array $headers, ?Payment $payment = null): array
     {
+        $this->assertUsable();
+
         $path = $this->config['endpoints'][$endpoint];
         $started = hrtime(true);
 

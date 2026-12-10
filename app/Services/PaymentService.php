@@ -59,7 +59,7 @@ class PaymentService
         }
 
         $paymentId = $response['paymentId'] ?? $response['paymentID'] ?? null;
-        $url = $response['bkashURL'] ?? null;
+        $url = $response['bkashURL'] ?? $response['bKashURL'] ?? null;
 
         if (! is_string($paymentId) || $paymentId === '' || ! is_string($url) || ! $this->isBkashUrl($url)) {
             $payment->update(['status' => PaymentStatus::Failed, 'failure_reason' => 'create: unexpected response']);
@@ -192,7 +192,7 @@ class PaymentService
             'paymentId' => ($response['paymentId'] ?? $response['paymentID'] ?? null) !== $payment->bkash_payment_id,
             'invoice' => $invoice !== $payment->invoice_number,
             'amount' => ! is_numeric($response['amount'] ?? null) || round((float) $response['amount'], 2) !== round((float) $payment->amount, 2),
-            'trxID' => empty($response['trxID']),
+            'trxID' => self::trxId($response) === null,
         ]);
 
         if ($mismatch !== []) {
@@ -200,7 +200,7 @@ class PaymentService
             Log::critical('bKash payment verification mismatch', [
                 'payment' => $payment->public_id,
                 'fields' => array_keys($mismatch),
-                'trxID' => $response['trxID'] ?? null,
+                'trxID' => self::trxId($response),
             ]);
 
             return $this->close($payment, PaymentStatus::Failed, 'verification mismatch: '.implode(', ', array_keys($mismatch)));
@@ -208,7 +208,7 @@ class PaymentService
 
         $payment->update([
             'status' => PaymentStatus::Completed,
-            'trx_id' => (string) $response['trxID'],
+            'trx_id' => self::trxId($response),
             'customer_msisdn' => isset($response['customerMsisdn']) ? Str::limit((string) $response['customerMsisdn'], 20, '') : null,
             'paid_at' => now(),
             'failure_reason' => null,
@@ -228,6 +228,18 @@ class PaymentService
         }
 
         return $payment;
+    }
+
+    /**
+     * The bKash transaction ID. Dynamic Charging sends "trxID"; bKash's newer APIs spell it "trxId".
+     *
+     * @param  array<string, mixed>  $response
+     */
+    private static function trxId(array $response): ?string
+    {
+        $trxId = $response['trxID'] ?? $response['trxId'] ?? null;
+
+        return is_scalar($trxId) && (string) $trxId !== '' ? (string) $trxId : null;
     }
 
     private function close(Payment $payment, PaymentStatus $status, string $reason): Payment
