@@ -176,6 +176,52 @@ class Registration extends Model implements AuthenticatableContract
     }
 
     /**
+     * Online registrations must be paid by bKash: an unpaid online one is "abandoned".
+     * It is kept out of the main list, the reports and the batch lists until it is paid.
+     * (An unpaid offline registration still counts: the student may not be able to pay.)
+     */
+    public function isAbandoned(): bool
+    {
+        return $this->source === RegistrationSource::Online && ! $this->isPaid();
+    }
+
+    /**
+     * @param  Builder<Registration>  $query
+     */
+    public function scopeAbandoned(Builder $query): void
+    {
+        $query->where('source', RegistrationSource::Online)->where('payment_status', RegistrationPaymentStatus::Unpaid);
+    }
+
+    /**
+     * Everything that counts as a registration: paid, or entered offline.
+     *
+     * @param  Builder<Registration>  $query
+     */
+    public function scopeNotAbandoned(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q
+            ->where('source', '!=', RegistrationSource::Online)
+            ->orWhere('payment_status', RegistrationPaymentStatus::Paid));
+    }
+
+    /**
+     * A bKash payment that has started but is not settled yet: the person may be on bKash's page right now.
+     */
+    public function hasPaymentInProgress(): bool
+    {
+        return $this->payments()->where('status', PaymentStatus::Initiated)->exists();
+    }
+
+    /**
+     * @return HasOne<Payment, $this>
+     */
+    public function latestPayment(): HasOne
+    {
+        return $this->hasOne(Payment::class)->latestOfMany();
+    }
+
+    /**
      * Everything that happened to this registration and its payments.
      *
      * @return HasMany<ActivityLog, $this>

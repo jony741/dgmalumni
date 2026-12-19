@@ -22,7 +22,7 @@ class BatchController extends Controller
         return view('alumni.batch', [
             'me' => $me,
             'members' => (clone $batch)->paid()->orderBy('name')->get(),
-            'pending' => (clone $batch)->unpaid()->orderBy('name')->pluck('name'),
+            'pending' => (clone $batch)->unpaid()->notAbandoned()->orderBy('name')->pluck('name'),
         ]);
     }
 }

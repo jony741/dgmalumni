@@ -29,7 +29,7 @@ class RegistrationStats extends StatsOverviewWidget
      */
     protected function getStats(): array
     {
-        $counts = Registration::query()
+        $counts = Registration::query()->notAbandoned()
             ->selectRaw('source, payment_status, COUNT(*) as total')
             ->groupBy('source', 'payment_status')
             ->get();
@@ -49,8 +49,8 @@ class RegistrationStats extends StatsOverviewWidget
             Stat::make(__('Total registrations'), number_format($total))
                 ->description(self::paidUnpaid($paid, $total - $paid))
                 ->color('primary'),
-            Stat::make(__('Online'), number_format($count(RegistrationSource::Online)))
-                ->description(self::paidUnpaid($count(RegistrationSource::Online, RegistrationPaymentStatus::Paid), $count(RegistrationSource::Online, RegistrationPaymentStatus::Unpaid)))
+            Stat::make(__('Online (paid by bKash)'), number_format($count(RegistrationSource::Online)))
+                ->description(__(':count abandoned, not counted', ['count' => number_format(Registration::query()->abandoned()->count())]))
                 ->color('info'),
             Stat::make(__('Offline (paper)'), number_format($count(RegistrationSource::Offline)))
                 ->description(self::paidUnpaid($count(RegistrationSource::Offline, RegistrationPaymentStatus::Paid), $count(RegistrationSource::Offline, RegistrationPaymentStatus::Unpaid)))

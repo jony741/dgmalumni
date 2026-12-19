@@ -4,9 +4,11 @@ namespace App\Filament\Resources\Registrations;
 
 use App\Enums\PaymentMethod;
 use App\Filament\Resources\Registrations\Schemas\RegistrationForm;
+use App\Http\Controllers\PaymentController;
 use App\Models\Registration;
 use App\Services\OfflinePaymentService;
 use App\Services\RegistrationCredentials;
+use App\Support\Bangla;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -134,6 +136,31 @@ class RegistrationActions
             ->color('success')
             ->visible(fn (Registration $record) => filled($record->whatsapp ?: $record->phone))
             ->url(fn (Registration $record) => RegistrationCredentials::whatsappUrl($record, RegistrationCredentials::reveal($record)))
+            ->openUrlInNewTab();
+    }
+
+    /**
+     * WhatsApp an abandoned online registrant a link to pay by bKash (the link works for 7 days).
+     */
+    public static function whatsappPayLink(): Action
+    {
+        return Action::make('whatsappPayLink')
+            ->label(__('Send payment link (WhatsApp)'))
+            ->icon(Heroicon::OutlinedChatBubbleLeftRight)
+            ->color('success')
+            ->visible(fn (Registration $record) => config('bkash.enabled') && ! $record->isPaid() && ! $record->trashed()
+                && filled($record->whatsapp ?: $record->phone))
+            ->url(function (Registration $record) {
+                $text = implode("\n", [
+                    'আসসালামু আলাইকুম '.$record->name.',',
+                    'সুবর্ণজয়ন্তী উদযাপনে আপনার অনলাইন নিবন্ধন ('.$record->reg_no.') এখনো সম্পন্ন হয়নি, কারণ নিবন্ধন ফি পরিশোধ করা হয়নি।',
+                    '',
+                    'এই লিংকে গিয়ে bKash দিয়ে ৳'.Bangla::number((int) config('bkash.fee')).' পরিশোধ করলেই নিবন্ধন সম্পন্ন হবে (লিংকটি ৭ দিন কাজ করবে):',
+                    PaymentController::payUrl($record),
+                ]);
+
+                return 'https://wa.me/88'.($record->whatsapp ?: $record->phone).'?text='.rawurlencode($text);
+            })
             ->openUrlInNewTab();
     }
 

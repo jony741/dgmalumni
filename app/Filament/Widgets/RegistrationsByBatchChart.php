@@ -28,7 +28,7 @@ class RegistrationsByBatchChart extends ChartWidget
 
     protected function getData(): array
     {
-        $rows = Registration::query()
+        $rows = Registration::query()->notAbandoned()
             ->selectRaw('batch, payment_status, COUNT(*) as total')
             ->groupBy('batch', 'payment_status')
             ->orderBy('batch')

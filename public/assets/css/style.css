@@ -276,6 +276,14 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold);box-s
 .alert{margin-top:20px;padding:14px 18px;border-radius:14px;border:1px solid #f19a8a;background:rgba(241,154,138,.12);color:#ffd9d1}
 .alert.ok{border-color:var(--gold);background:rgba(217,173,85,.12);color:var(--gold2)}
 .form-card .note a{color:var(--gold2)}
+.returning{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:20px 0 4px;padding:14px 18px;border-radius:16px;border:1px solid var(--gold);background:linear-gradient(100deg,rgba(217,173,85,.2),rgba(217,173,85,.06));color:var(--gold2);text-decoration:none;transition:background .2s,transform .2s}
+.returning svg{flex:none;color:var(--gold)}
+.returning span{flex:1 1 220px;color:#f3ead6;font-size:15px;line-height:1.5}
+.returning b{display:block;color:var(--gold2);font-size:17px}
+.returning em{font-style:normal;font-weight:600;white-space:nowrap;padding:8px 14px;border-radius:999px;background:var(--gold);color:#0d3b2e}
+.returning:hover{background:linear-gradient(100deg,rgba(217,173,85,.3),rgba(217,173,85,.1));transform:translateY(-1px)}
+.returning:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.returning{transition:none}.returning:hover{transform:none}}
 
 /* ===== Alumni area ===== */
 .member-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line)}

@@ -101,7 +101,8 @@ class AlumniAreaTest extends TestCase
         $me = $this->member(['batch' => '2007', 'name' => 'Me Myself']);
         $mate = $this->member(['batch' => '2007', 'name' => 'Open Mate', 'phone' => '01722222222', 'show_phone_to_batch' => true]);
         $shy = $this->member(['batch' => '2007', 'name' => 'Shy Mate', 'phone' => '01733333333', 'show_phone_to_batch' => false]);
-        $this->member(['batch' => '2007', 'name' => 'Unpaid Mate', 'phone' => '01744444444', 'show_phone_to_batch' => true], paid: false);
+        $this->member(['batch' => '2007', 'name' => 'Unpaid Mate', 'phone' => '01744444444', 'show_phone_to_batch' => true, 'source' => 'offline'], paid: false);
+        $this->member(['batch' => '2007', 'name' => 'Abandoned Mate', 'phone' => '01755555555', 'source' => 'online'], paid: false);
         $this->member(['batch' => '2008', 'name' => 'Other Batch']);
 
         $this->loginAs($me);
@@ -110,6 +111,7 @@ class AlumniAreaTest extends TestCase
             ->assertSee('Open Mate')->assertSee('01722222222')
             ->assertSee('Shy Mate')->assertDontSee('01733333333')
             ->assertSee('Unpaid Mate')->assertDontSee('01744444444')
+            ->assertDontSee('Abandoned Mate')
             ->assertDontSee('Other Batch');
     }
 

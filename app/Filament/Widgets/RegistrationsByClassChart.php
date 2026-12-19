@@ -20,7 +20,7 @@ class RegistrationsByClassChart extends ChartWidget
 
     protected function getData(): array
     {
-        $counts = Registration::query()->selectRaw('last_class, COUNT(*) as total')->groupBy('last_class')->pluck('total', 'last_class');
+        $counts = Registration::query()->notAbandoned()->selectRaw('last_class, COUNT(*) as total')->groupBy('last_class')->pluck('total', 'last_class');
         $labels = array_values(array_filter(Registration::CLASSES, fn ($c) => isset($counts[$c])));
 
         return [
