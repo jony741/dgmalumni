@@ -22,7 +22,10 @@ class CreateRegistration extends CreateRecord
 
     protected static string $resource = RegistrationResource::class;
 
-    protected static ?string $title = 'Add offline registration';
+    public function getTitle(): string
+    {
+        return __('Add offline registration');
+    }
 
     protected static bool $canCreateAnother = true;
 
@@ -81,7 +84,7 @@ class CreateRegistration extends CreateRecord
 
     protected function getCreatedNotificationTitle(): ?string
     {
-        return "Saved {$this->record->reg_no} — {$this->record->name}";
+        return __('Saved :reg_no — :name', ['reg_no' => $this->record->reg_no, 'name' => $this->record->name]);
     }
 
     protected function getRedirectUrl(): string

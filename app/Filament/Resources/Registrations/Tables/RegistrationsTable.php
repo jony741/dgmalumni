@@ -50,68 +50,68 @@ class RegistrationsTable
             ->defaultSort('registered_at', 'desc')
             ->striped()
             ->columns([
-                ImageColumn::make('photo_path')->label('Photo')->disk('public')->visibility('public')
+                ImageColumn::make('photo_path')->label(__('Photo'))->disk('public')->visibility('public')
                     ->circular()->imageSize(44)
                     ->defaultImageUrl(fn (Registration $r) => self::initialAvatar($r->name)),
-                TextColumn::make('reg_no')->label('Reg. no.')->searchable()->sortable()->toggleable(),
-                TextColumn::make('name')->label('Name')->searchable()->sortable()->weight('medium')
-                    ->description(fn (Registration $r) => $r->father_name ? 'Father: '.$r->father_name : null)
-                    ->summarize(Count::make()->label('Registrations')),
-                TextColumn::make('father_name')->label("Father's name")->searchable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('phone')->label('Mobile')->searchable()->copyable()->placeholder('—'),
-                TextColumn::make('last_class')->label('Class')->sortable(),
-                TextColumn::make('batch')->label('Batch')->sortable(),
-                TextColumn::make('source')->label('Source')->badge(),
-                TextColumn::make('payment_status')->label('Fee')->badge()
-                    ->summarize(Count::make()->label('Paid')->query(fn ($query) => $query->where('payment_status', RegistrationPaymentStatus::Paid->value))),
-                TextColumn::make('paidPayment.method')->label('Method')->badge()->placeholder('—')->toggleable(),
-                TextColumn::make('paidPayment.trx_id')->label('TrxID / receipt')
+                TextColumn::make('reg_no')->label(__('Reg. no.'))->searchable()->sortable()->toggleable(),
+                TextColumn::make('name')->label(__('Name'))->searchable()->sortable()->weight('medium')
+                    ->description(fn (Registration $r) => $r->father_name ? __('Father: :name', ['name' => $r->father_name]) : null)
+                    ->summarize(Count::make()->label(__('Registrations'))),
+                TextColumn::make('father_name')->label(__("Father's name"))->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('phone')->label(__('Mobile'))->searchable()->copyable()->placeholder('—'),
+                TextColumn::make('last_class')->label(__('Class'))->sortable(),
+                TextColumn::make('batch')->label(__('Batch'))->sortable(),
+                TextColumn::make('source')->label(__('Source'))->badge(),
+                TextColumn::make('payment_status')->label(__('Fee'))->badge()
+                    ->summarize(Count::make()->label(__('Paid'))->query(fn ($query) => $query->where('payment_status', RegistrationPaymentStatus::Paid->value))),
+                TextColumn::make('paidPayment.method')->label(__('Method'))->badge()->placeholder('—')->toggleable(),
+                TextColumn::make('paidPayment.trx_id')->label(__('TrxID / receipt'))
                     ->state(fn (Registration $r) => $r->paidPayment?->trx_id ?? $r->paidPayment?->receipt_no)
                     ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('payments', fn ($q) => $q
                         ->where('trx_id', 'like', "%{$search}%")->orWhere('receipt_no', 'like', "%{$search}%")))
                     ->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('collector.name')->label('Collected by')->placeholder('—')->toggleable(),
-                TextColumn::make('registered_at')->label('Registered')->date('d M Y')->sortable(),
-                TextColumn::make('form_no')->label('Form no.')->searchable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('profession')->label('Profession')->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('location')->label('Location')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('collector.name')->label(__('Collected by'))->placeholder('—')->toggleable(),
+                TextColumn::make('registered_at')->label(__('Registered'))->date('d M Y')->sortable(),
+                TextColumn::make('form_no')->label(__('Form no.'))->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('profession')->label(__('Profession'))->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('location')->label(__('Location'))->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make('source')->label('Source')->options(RegistrationSource::class),
-                SelectFilter::make('payment_status')->label('Fee')->options(RegistrationPaymentStatus::class),
-                SelectFilter::make('batch')->label('Batch')->multiple()->searchable()
+                SelectFilter::make('source')->label(__('Source'))->options(RegistrationSource::class),
+                SelectFilter::make('payment_status')->label(__('Fee'))->options(RegistrationPaymentStatus::class),
+                SelectFilter::make('batch')->label(__('Batch'))->multiple()->searchable()
                     ->options(fn () => Registration::query()->distinct()->orderByDesc('batch')->pluck('batch', 'batch')->all()),
-                SelectFilter::make('last_class')->label('Class')->multiple()
+                SelectFilter::make('last_class')->label(__('Class'))->multiple()
                     ->options(array_combine(Registration::CLASSES, Registration::CLASSES)),
-                SelectFilter::make('collector')->label('Collected by')->relationship('collector', 'name')->searchable()->preload(),
-                SelectFilter::make('method')->label('Payment method')->options(PaymentMethod::class)
+                SelectFilter::make('collector')->label(__('Collected by'))->relationship('collector', 'name')->searchable()->preload(),
+                SelectFilter::make('method')->label(__('Payment method'))->options(PaymentMethod::class)
                     ->query(fn (Builder $query, array $data) => $query->when(
                         $data['value'] ?? null,
                         fn (Builder $q, $method) => $q->whereHas('paidPayment', fn ($p) => $p->where('method', $method)),
                     )),
-                SelectFilter::make('location')->label('Location')
+                SelectFilter::make('location')->label(__('Location'))
                     ->options(array_combine(Registration::LOCATIONS, Registration::LOCATIONS)),
-                Filter::make('registered_at')->label('Registration date')
+                Filter::make('registered_at')->label(__('Registration date'))
                     ->schema([
-                        DatePicker::make('from')->label('Registered from'),
-                        DatePicker::make('until')->label('Registered until'),
+                        DatePicker::make('from')->label(__('Registered from')),
+                        DatePicker::make('until')->label(__('Registered until')),
                     ])
                     ->query(fn (Builder $query, array $data) => $query
                         ->when($data['from'] ?? null, fn (Builder $q, $d) => $q->whereDate('registered_at', '>=', $d))
                         ->when($data['until'] ?? null, fn (Builder $q, $d) => $q->whereDate('registered_at', '<=', $d)))
                     ->indicateUsing(fn (array $data) => array_filter([
-                        ($data['from'] ?? null) ? 'From '.$data['from'] : null,
-                        ($data['until'] ?? null) ? 'Until '.$data['until'] : null,
+                        ($data['from'] ?? null) ? __('From :date', ['date' => $data['from']]) : null,
+                        ($data['until'] ?? null) ? __('Until :date', ['date' => $data['until']]) : null,
                     ])),
                 TrashedFilter::make(),
             ])
             ->filtersFormColumns(3)
             ->groups([
-                Group::make('batch')->label('Batch')->orderQueryUsing(fn (Builder $q, string $direction) => $q->orderBy('batch', 'desc')),
-                Group::make('last_class')->label('Class'),
-                Group::make('source')->label('Source'),
-                Group::make('payment_status')->label('Fee'),
-                Group::make('collector.name')->label('Collected by'),
+                Group::make('batch')->label(__('Batch'))->orderQueryUsing(fn (Builder $q, string $direction) => $q->orderBy('batch', 'desc')),
+                Group::make('last_class')->label(__('Class')),
+                Group::make('source')->label(__('Source')),
+                Group::make('payment_status')->label(__('Fee')),
+                Group::make('collector.name')->label(__('Collected by')),
             ])
             ->recordUrl(fn (Registration $record) => RegistrationResource::getUrl('view', ['record' => $record]))
             ->recordActions([
@@ -125,7 +125,7 @@ class RegistrationsTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     BulkAction::make('exportSelected')
-                        ->label('Export selected (CSV)')
+                        ->label(__('Export selected (CSV)'))
                         ->icon(Heroicon::OutlinedArrowDownTray)
                         ->action(fn (Collection $records) => RegistrationsCsv::download($records)),
                     DeleteBulkAction::make(),

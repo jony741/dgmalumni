@@ -10,9 +10,15 @@ class RegistrationsByBatchChart extends ChartWidget
 {
     protected static ?int $sort = 2;
 
-    protected ?string $heading = 'Registrations by batch';
+    public function getHeading(): ?string
+    {
+        return __('Registrations by batch');
+    }
 
-    protected ?string $description = 'Paid and unpaid per pass year';
+    public function getDescription(): ?string
+    {
+        return __('Paid and unpaid per pass year');
+    }
 
     protected int|string|array $columnSpan = 'full';
 
@@ -35,8 +41,8 @@ class RegistrationsByBatchChart extends ChartWidget
 
         return [
             'datasets' => [
-                ['label' => 'Paid', 'data' => $series(RegistrationPaymentStatus::Paid), 'backgroundColor' => '#0f766e', 'stack' => 'fee'],
-                ['label' => 'Unpaid', 'data' => $series(RegistrationPaymentStatus::Unpaid), 'backgroundColor' => '#d9ad55', 'stack' => 'fee'],
+                ['label' => __('Paid'), 'data' => $series(RegistrationPaymentStatus::Paid), 'backgroundColor' => '#0f766e', 'stack' => 'fee'],
+                ['label' => __('Unpaid'), 'data' => $series(RegistrationPaymentStatus::Unpaid), 'backgroundColor' => '#d9ad55', 'stack' => 'fee'],
             ],
             'labels' => $batches->all(),
         ];

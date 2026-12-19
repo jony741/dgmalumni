@@ -28,19 +28,19 @@ class CollectorsTable
                 ->withSum(['payments as collected_sum' => fn ($q) => $q->where('status', PaymentStatus::Completed->value)], 'amount'))
             ->defaultSort('name')
             ->columns([
-                TextColumn::make('name')->label('Collector')->searchable()->sortable()->weight('medium')
+                TextColumn::make('name')->label(__('Collector'))->searchable()->sortable()->weight('medium')
                     ->description(fn (Collector $c) => $c->note),
-                TextColumn::make('phone')->label('Mobile')->copyable()->placeholder('—'),
-                TextColumn::make('registrations_count')->label('Registrations')->sortable()->alignEnd(),
-                TextColumn::make('paid_registrations_count')->label('Paid')->sortable()->alignEnd(),
-                TextColumn::make('collected_sum')->label('Collected')->sortable()->alignEnd()
+                TextColumn::make('phone')->label(__('Mobile'))->copyable()->placeholder('—'),
+                TextColumn::make('registrations_count')->label(__('Registrations'))->sortable()->alignEnd(),
+                TextColumn::make('paid_registrations_count')->label(__('Paid'))->sortable()->alignEnd(),
+                TextColumn::make('collected_sum')->label(__('Collected'))->sortable()->alignEnd()
                     ->formatStateUsing(fn ($state) => '৳'.number_format((float) $state))
-                    ->summarize(Sum::make()->label('Total')->formatStateUsing(fn ($state) => '৳'.number_format((float) $state))),
-                IconColumn::make('is_active')->label('Active')->boolean(),
+                    ->summarize(Sum::make()->label(__('Total'))->formatStateUsing(fn ($state) => '৳'.number_format((float) $state))),
+                IconColumn::make('is_active')->label(__('Active'))->boolean(),
             ])
             ->recordActions([
                 Action::make('registrations')
-                    ->label('Registrations')
+                    ->label(__('Registrations'))
                     ->icon(Heroicon::OutlinedUserGroup)
                     ->url(fn (Collector $record) => RegistrationResource::getUrl('index', [
                         'filters' => ['collector' => ['value' => $record->id]],

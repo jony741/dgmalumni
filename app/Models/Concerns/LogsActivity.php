@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 trait LogsActivity
 {
     /** Never logged: bookkeeping columns that change on their own. */
-    protected static array $activityIgnored = ['id', 'public_id', 'created_at', 'updated_at', 'deleted_at', 'last_login_at', 'remember_token'];
+    protected static array $activityIgnored = ['id', 'public_id', 'created_at', 'updated_at', 'deleted_at', 'last_login_at', 'remember_token', 'locale'];
 
     /** Logged as "changed" without any value. */
     protected static array $activitySecret = ['password', 'password_encrypted'];

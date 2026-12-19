@@ -139,10 +139,11 @@ class ActivityLog extends Model
     public function causerDisplay(): string
     {
         return match ($this->causerKind()) {
-            self::CAUSER_ADMIN => 'Admin: '.$this->causer_name,
-            self::CAUSER_STUDENT => ($this->causer_type === $this->subject_type && $this->causer_id === $this->subject_id
-                ? 'Student (self): ' : 'Student: ').$this->causer_name,
-            default => $this->causer_name ?? 'System',
+            self::CAUSER_ADMIN => __('Admin: :name', ['name' => $this->causer_name]),
+            self::CAUSER_STUDENT => $this->causer_type === $this->subject_type && $this->causer_id === $this->subject_id
+                ? __('Student (self): :name', ['name' => $this->causer_name])
+                : __('Student: :name', ['name' => $this->causer_name]),
+            default => $this->causer_name ? __($this->causer_name) : __('System'),
         };
     }
 
@@ -157,12 +158,12 @@ class ActivityLog extends Model
         'entered_by_id' => 'Entered by', 'registration_id' => 'Registration', 'invoice_number' => 'Invoice', 'amount' => 'Amount',
         'currency' => 'Currency', 'status' => 'Status', 'method' => 'Method', 'trx_id' => 'TrxID', 'receipt_no' => 'Receipt no.',
         'note' => 'Note', 'recorded_by_id' => 'Recorded by', 'bkash_payment_id' => 'bKash payment ID', 'customer_msisdn' => 'Customer wallet',
-        'failure_reason' => 'Failure reason', 'email' => 'Email', 'is_active' => 'Active',
+        'failure_reason' => 'Failure reason', 'email' => 'Email', 'is_active' => 'Active', 'is_super_admin' => 'Super admin',
     ];
 
     public static function fieldLabel(string $field): string
     {
-        return self::FIELD_LABELS[$field] ?? ucfirst(str_replace('_', ' ', $field));
+        return isset(self::FIELD_LABELS[$field]) ? __(self::FIELD_LABELS[$field]) : ucfirst(str_replace('_', ' ', $field));
     }
 
     /** A stored value made readable for admins. */
@@ -173,11 +174,12 @@ class ActivityLog extends Model
         }
 
         return match (true) {
-            in_array($field, ['volunteer', 'show_phone_to_batch', 'is_active'], true) => $value ? 'Yes' : 'No',
+            in_array($field, ['volunteer', 'show_phone_to_batch', 'is_active', 'is_super_admin'], true) => $value ? __('Yes') : __('No'),
             $field === 'collector_id' => Collector::find($value)?->name ?? '#'.$value,
             in_array($field, ['entered_by_id', 'recorded_by_id'], true) => User::find($value)?->name ?? '#'.$value,
             $field === 'method' => PaymentMethod::tryFrom((string) $value)?->getLabel() ?? (string) $value,
             $field === 'amount' => '৳'.number_format((float) $value),
+            $value === '(hidden)' => __('(hidden)'),
             default => (string) $value,
         };
     }
@@ -192,11 +194,32 @@ class ActivityLog extends Model
         $labels = array_map(self::fieldLabel(...), array_keys($this->changes));
         $more = count($labels) - $max;
 
-        return implode(', ', array_slice($labels, 0, $max)).($more > 0 ? " +{$more} more" : '');
+        return implode(', ', array_slice($labels, 0, $max)).($more > 0 ? ' '.__('+:count more', ['count' => $more]) : '');
     }
 
     public function subjectKind(): string
     {
-        return class_basename($this->subject_type);
+        return __(class_basename($this->subject_type));
+    }
+
+    /**
+     * The stored (English) description in the admin's language. Entries are saved in English,
+     * so old and new entries read the same whichever language the admin uses.
+     */
+    public function displayDescription(): string
+    {
+        $text = (string) $this->description;
+
+        if (preg_match('/^bKash payment completed \(TrxID (.+)\)$/', $text, $m)) {
+            return __('bKash payment completed (TrxID :trx)', ['trx' => $m[1]]);
+        }
+
+        if (preg_match('/^Offline payment (recorded|undone|updated) \((.+)\)$/', $text, $m)) {
+            $method = collect(PaymentMethod::cases())->first(fn (PaymentMethod $c) => $c->englishLabel() === $m[2])?->getLabel() ?? __($m[2]);
+
+            return __('Offline payment '.$m[1].' (:method)', ['method' => $method]);
+        }
+
+        return __($text);
     }
 }

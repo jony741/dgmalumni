@@ -11,12 +11,16 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class PaymentsRelationManager extends RelationManager
 {
     protected static string $relationship = 'payments';
 
-    protected static ?string $title = 'Payments';
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('Payments');
+    }
 
     public function isReadOnly(): bool
     {
@@ -28,29 +32,29 @@ class PaymentsRelationManager extends RelationManager
         return $table
             ->defaultSort('created_at', 'desc')
             ->columns([
-                TextColumn::make('created_at')->label('Date')->dateTime('d M Y, h:i A'),
-                TextColumn::make('method')->label('Method')->badge(),
-                TextColumn::make('status')->label('Status')->badge(),
-                TextColumn::make('amount')->label('Amount')->formatStateUsing(fn ($state) => '৳'.number_format((float) $state)),
-                TextColumn::make('reference')->label('TrxID / receipt')
+                TextColumn::make('created_at')->label(__('Date'))->dateTime('d M Y, h:i A'),
+                TextColumn::make('method')->label(__('Method'))->badge(),
+                TextColumn::make('status')->label(__('Status'))->badge(),
+                TextColumn::make('amount')->label(__('Amount'))->formatStateUsing(fn ($state) => '৳'.number_format((float) $state)),
+                TextColumn::make('reference')->label(__('TrxID / receipt'))
                     ->state(fn (Payment $p) => $p->trx_id ?? $p->receipt_no)->placeholder('—')->copyable(),
-                TextColumn::make('collector.name')->label('Collected by')->placeholder('—'),
-                TextColumn::make('recordedBy.name')->label('Recorded by')->placeholder('—'),
-                TextColumn::make('failure_reason')->label('Note')
+                TextColumn::make('collector.name')->label(__('Collected by'))->placeholder('—'),
+                TextColumn::make('recordedBy.name')->label(__('Recorded by'))->placeholder('—'),
+                TextColumn::make('failure_reason')->label(__('Note'))
                     ->state(fn (Payment $p) => $p->note ?? $p->failure_reason)->placeholder('—')->limit(40),
             ])
             ->recordActions([
                 Action::make('undo')
-                    ->label('Undo')
+                    ->label(__('Undo'))
                     ->icon(Heroicon::OutlinedArrowUturnLeft)
                     ->color('danger')
                     ->visible(fn (Payment $record) => $record->isOffline() && $record->isCompleted())
                     ->requiresConfirmation()
-                    ->modalHeading('Undo this offline payment?')
-                    ->modalDescription('Use this only if the payment was recorded by mistake. The registration becomes unpaid.')
+                    ->modalHeading(__('Undo this offline payment?'))
+                    ->modalDescription(__('Use this only if the payment was recorded by mistake. The registration becomes unpaid.'))
                     ->action(function (Payment $record) {
                         app(OfflinePaymentService::class)->undo($record);
-                        Notification::make()->title('Payment removed')->success()->send();
+                        Notification::make()->title(__('Payment removed'))->success()->send();
                         $this->redirect(RegistrationResource::getUrl('view', ['record' => $this->getOwnerRecord()]));
                     }),
             ]);

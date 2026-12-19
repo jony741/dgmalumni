@@ -29,9 +29,22 @@ class RegistrationResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $modelLabel = 'registration';
-
     protected static ?string $recordTitleAttribute = 'name';
+
+    public static function getModelLabel(): string
+    {
+        return __('registration');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('registrations');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Registrations');
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -77,9 +90,9 @@ class RegistrationResource extends Resource
     public static function getGlobalSearchResultDetails(Model $record): array
     {
         return [
-            'Reg. no.' => $record->reg_no,
-            'Batch' => $record->last_class.' '.$record->batch,
-            'Fee' => $record->payment_status?->getLabel(),
+            __('Reg. no.') => $record->reg_no,
+            __('Batch') => $record->last_class.' '.$record->batch,
+            __('Fee') => $record->payment_status?->getLabel(),
         ];
     }
 

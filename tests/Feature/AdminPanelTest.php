@@ -37,8 +37,10 @@ class AdminPanelTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()->create(['is_active' => true]);
+        // English, so the assertions read the untranslated labels (the panel defaults to Bangla).
+        $this->admin = User::factory()->superAdmin()->create(['is_active' => true, 'locale' => 'en']);
         $this->actingAs($this->admin);
+        app()->setLocale('en');
         Filament::setCurrentPanel('admin');
     }
 

@@ -28,7 +28,7 @@ class RegistrationsCsv
         return response()->streamDownload(function () use ($records) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, self::HEADERS, escape: '');
+            fputcsv($out, array_map(fn (string $h) => __($h), self::HEADERS), escape: '');
 
             $write = function (Registration $r) use ($out) {
                 fputcsv($out, self::row($r), escape: '');

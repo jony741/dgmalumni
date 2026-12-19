@@ -16,6 +16,12 @@ enum PaymentMethod: string implements HasColor, HasLabel
 
     public function getLabel(): string
     {
+        return __($this->englishLabel());
+    }
+
+    /** Untranslated label, for text that is stored (the activity log). */
+    public function englishLabel(): string
+    {
         return match ($this) {
             self::BkashGateway => 'bKash (online)',
             self::Cash => 'Cash',

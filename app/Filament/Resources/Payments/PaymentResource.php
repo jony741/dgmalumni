@@ -27,6 +27,21 @@ class PaymentResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'invoice_number';
 
+    public static function getModelLabel(): string
+    {
+        return __('payment');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('payments');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Payments');
+    }
+
     public static function infolist(Schema $schema): Schema
     {
         return PaymentInfolist::configure($schema);

@@ -13,10 +13,11 @@ class UsersTable
     {
         return $table
             ->columns([
-                TextColumn::make('name')->label('Name')->searchable()->sortable(),
-                TextColumn::make('email')->label('Email')->searchable(),
-                IconColumn::make('is_active')->label('Active')->boolean(),
-                TextColumn::make('created_at')->label('Added')->date('d M Y')->sortable(),
+                TextColumn::make('name')->label(__('Name'))->searchable()->sortable(),
+                TextColumn::make('email')->label(__('Email'))->searchable(),
+                IconColumn::make('is_active')->label(__('Active'))->boolean(),
+                IconColumn::make('is_super_admin')->label(__('Super admin'))->boolean(),
+                TextColumn::make('created_at')->label(__('Added'))->date('d M Y')->sortable(),
             ])
             ->recordActions([EditAction::make()]);
     }

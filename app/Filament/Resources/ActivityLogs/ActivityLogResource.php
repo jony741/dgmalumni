@@ -22,11 +22,20 @@ class ActivityLogResource extends Resource
 
     protected static ?int $navigationSort = 99;
 
-    protected static ?string $modelLabel = 'activity';
+    public static function getModelLabel(): string
+    {
+        return __('activity');
+    }
 
-    protected static ?string $pluralModelLabel = 'activity log';
+    public static function getPluralModelLabel(): string
+    {
+        return __('activity log');
+    }
 
-    protected static ?string $navigationLabel = 'Activity log';
+    public static function getNavigationLabel(): string
+    {
+        return __('Activity log');
+    }
 
     public static function table(Table $table): Table
     {

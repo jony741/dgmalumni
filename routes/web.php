@@ -9,6 +9,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\VerifyController;
 use App\Http\Middleware\EnsureRegistrationPaid;
+use App\Http\Middleware\SetAdminLocale;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
@@ -62,3 +63,13 @@ Route::get('/verify/{registration:public_id}', [VerifyController::class, 'show']
 // Keep old static links working.
 Route::redirect('/index.html', '/', 301);
 Route::redirect('/register.html', '/register', 301);
+
+// Admin panel language (বাংলা / English): saved on the admin's account, and in the session for the login page.
+Route::post('/admin-language/{locale}', function (string $locale) {
+    abort_unless(array_key_exists($locale, SetAdminLocale::LOCALES), 404);
+
+    session([SetAdminLocale::SESSION_KEY => $locale]);
+    auth('web')->user()?->forceFill(['locale' => $locale])->save();
+
+    return back();
+})->middleware('throttle:30,1')->name('admin.locale');
