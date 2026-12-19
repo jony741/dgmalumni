@@ -74,8 +74,8 @@ class PhotoTest extends TestCase
         $this->actingAs(User::factory()->create(['is_active' => true]));
         Filament::setCurrentPanel('admin');
 
-        $with = Registration::factory()->create(['name' => 'With Photo', 'photo_path' => 'registrations/a.jpg']);
-        $without = Registration::factory()->create(['name' => 'রহিম']);
+        $with = Registration::factory()->create(['name' => 'With Photo', 'photo_path' => 'registrations/a.jpg', 'source' => 'offline']);
+        $without = Registration::factory()->create(['name' => 'রহিম', 'source' => 'offline']);
         Storage::disk('public')->put('registrations/a.jpg', 'x');
 
         Livewire::test(ListRegistrations::class)

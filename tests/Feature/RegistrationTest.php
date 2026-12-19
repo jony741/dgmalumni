@@ -83,10 +83,38 @@ class RegistrationTest extends TestCase
 
     public function test_same_phone_cannot_register_twice(): void
     {
-        Registration::factory()->create(['phone' => '01812345678']);
+        Registration::factory()->create(['phone' => '01812345678', 'payment_status' => 'paid']);
 
         $this->post('/register', $this->validData())
             ->assertSessionHasErrors(['phone' => 'এই মোবাইল নম্বর দিয়ে আগেই নিবন্ধন করা হয়েছে']);
+
+        // An offline entry blocks too, even unpaid (the admin enters it from a paper form).
+        Registration::query()->forceDelete();
+        Registration::factory()->create(['phone' => '01812345678', 'source' => 'offline']);
+        $this->post('/register', $this->validData())->assertSessionHasErrors('phone');
+    }
+
+    public function test_coming_back_after_abandoning_reuses_the_entry_even_if_deleted(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('registrations/old.jpg', 'x');
+        $abandoned = Registration::factory()->create([
+            'phone' => '01812345678', 'name' => 'Old Name', 'photo_path' => 'registrations/old.jpg', 'registered_at' => now()->subDays(3),
+        ]);
+        $abandoned->delete(); // an admin cleared it from the abandoned list
+
+        $this->post('/register', $this->validData(['photo' => UploadedFile::fake()->image('me.jpg', 600, 600)]))
+            ->assertSessionHasNoErrors()->assertRedirect();
+
+        $this->assertSame(1, Registration::withTrashed()->count());
+        $fresh = Registration::find($abandoned->id);
+        $this->assertNotNull($fresh, 'restored from the deleted list');
+        $this->assertSame('মোঃ আব্দুল করিম', $fresh->name);
+        $this->assertSame($abandoned->reg_no, $fresh->reg_no);
+        $this->assertTrue($fresh->registered_at->isToday());
+        $this->assertNotSame('registrations/old.jpg', $fresh->photo_path);
+        Storage::disk('public')->assertMissing('registrations/old.jpg');
+        Storage::disk('public')->assertExists($fresh->photo_path);
     }
 
     public function test_photo_must_be_an_image(): void

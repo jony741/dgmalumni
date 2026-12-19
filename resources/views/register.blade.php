@@ -25,6 +25,14 @@
     @else
     <p class="lead" style="margin-top:12px">আপনার তথ্য দিয়ে নিবন্ধন করুন। আয়োজক টিমে যুক্ত হতে চাইলে নিচের ঘরে টিক দিন। <span class="req">*</span> চিহ্নিত ঘর অবশ্যই পূরণ করতে হবে।</p>
 
+    @if ($paymentsEnabled)
+      <a class="returning" href="{{ route('payment.lookup') }}">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 7h18v10H3z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10v4M18 10v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span><b>আগে নিবন্ধন করেছেন কিন্তু ফি দেননি?</b>আবার ফর্ম পূরণের দরকার নেই, শুধু মোবাইল নম্বর দিয়ে ফি পরিশোধ করুন</span>
+        <em>এখানে ফি পরিশোধ করুন →</em>
+      </a>
+    @endif
+
     <form id="regForm" method="POST" action="{{ route('register.store') }}" enctype="multipart/form-data" novalidate>
       @csrf
       <div class="fields">

@@ -74,7 +74,7 @@ class AdminPanelTest extends TestCase
         $registration = $this->paidOffline(collector: Collector::factory()->create());
 
         foreach (['/admin', '/admin/registrations', '/admin/registrations/create', "/admin/registrations/{$registration->id}",
-            "/admin/registrations/{$registration->id}/edit", '/admin/payments', '/admin/collectors', '/admin/users'] as $url) {
+            "/admin/registrations/{$registration->id}/edit", '/admin/payments', '/admin/collectors', '/admin/users', '/admin/abandoned-registrations'] as $url) {
             $this->get($url)->assertOk();
         }
     }
@@ -186,7 +186,7 @@ class AdminPanelTest extends TestCase
         $a = Collector::factory()->create();
         $paid2005 = $this->paidOffline(['batch' => '2005'], $a);
         $unpaid2005 = Registration::factory()->create(['batch' => '2005', 'source' => 'offline']);
-        $online2010 = Registration::factory()->create(['batch' => '2010', 'source' => 'online']);
+        $online2010 = Registration::factory()->create(['batch' => '2010', 'source' => 'online', 'payment_status' => 'paid']);
 
         Livewire::test(ListRegistrations::class)
             ->assertCanSeeTableRecords([$paid2005, $unpaid2005, $online2010])
@@ -226,9 +226,10 @@ class AdminPanelTest extends TestCase
         $online->forceFill(['payment_status' => 'paid'])->save();
         Registration::factory()->create(['source' => 'online']);
 
+        // The unpaid online one is abandoned: not counted, only mentioned.
         Livewire::test(RegistrationStats::class)
-            ->assertSee('Total registrations')->assertSee('3 paid · 2 unpaid')
-            ->assertSee('1 paid · 1 unpaid')   // online
+            ->assertSee('Total registrations')->assertSee('3 paid · 1 unpaid')
+            ->assertSee('1 abandoned, not counted')   // online
             ->assertSee('2 paid · 1 unpaid')   // offline
             ->assertSee('৳1,500')->assertSee('bKash ৳500 · offline ৳1,000');
     }
@@ -253,7 +254,7 @@ class AdminPanelTest extends TestCase
 
     public function test_password_reveal_is_logged_and_reset_works(): void
     {
-        $registration = Registration::factory()->create();
+        $registration = Registration::factory()->create(['source' => 'offline']);
         $original = RegistrationCredentials::reveal($registration);
         $this->assertMatchesRegularExpression('/^\d{8}$/', $original);
 

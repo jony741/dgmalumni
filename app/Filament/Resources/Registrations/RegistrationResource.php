@@ -92,20 +92,37 @@ class RegistrationResource extends Resource
         return [
             __('Reg. no.') => $record->reg_no,
             __('Batch') => $record->last_class.' '.$record->batch,
-            __('Fee') => $record->payment_status?->getLabel(),
+            __('Fee') => $record->isAbandoned() ? __('Abandoned') : $record->payment_status?->getLabel(),
         ];
     }
 
     public static function getNavigationBadge(): ?string
     {
-        return (string) Registration::count();
+        return (string) Registration::query()->notAbandoned()->count();
     }
 
+    /**
+     * The list, its filters and its CSV export leave out abandoned online registrations:
+     * those have their own menu (AbandonedRegistrationResource).
+     */
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->notAbandoned();
+    }
+
+    /**
+     * View/edit pages open any registration, abandoned or deleted ones included.
+     */
     public static function getRecordRouteBindingEloquentQuery(): Builder
     {
-        return parent::getRecordRouteBindingEloquentQuery()
-            ->withoutGlobalScopes([
-                SoftDeletingScope::class,
-            ]);
+        return Registration::query()->withoutGlobalScopes([SoftDeletingScope::class]);
+    }
+
+    /**
+     * Global search finds abandoned registrations too, so a phone number always leads somewhere.
+     */
+    public static function getGlobalSearchEloquentQuery(): Builder
+    {
+        return Registration::query();
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\RegistrationPaymentStatus;
+use App\Enums\RegistrationSource;
 use App\Models\Registration;
 use App\Support\Phone;
 use App\Support\Photo;
@@ -44,7 +46,10 @@ class StoreRegistrationRequest extends FormRequest
             'address' => ['nullable', 'string', 'max:255'],
             'last_class' => ['required', Rule::in(Registration::CLASSES)],
             'batch' => ['required', 'integer', 'between:'.Registration::FIRST_BATCH_YEAR.','.(now()->year + 1)],
-            'phone' => ['required', 'regex:/^01[3-9]\d{8}$/', 'unique:registrations,phone'],
+            // An abandoned (unpaid online) registration with this number does not block: it is reused.
+            'phone' => ['required', 'regex:/^01[3-9]\d{8}$/', Rule::unique('registrations', 'phone')->where(fn ($query) => $query
+                ->where(fn ($q) => $q->where('source', '!=', RegistrationSource::Online->value)
+                    ->orWhere('payment_status', RegistrationPaymentStatus::Paid->value)))],
             'whatsapp' => ['nullable', 'string', 'max:20'],
             'profession' => ['nullable', 'string', 'max:255'],
             'location' => ['nullable', Rule::in(Registration::LOCATIONS)],
