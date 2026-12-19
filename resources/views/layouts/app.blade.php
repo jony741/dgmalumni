@@ -9,7 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Hind+Siliguri:wght@400;600&family=Tiro+Bangla&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+{{-- Bangla digits only (০-৯) from Noto Sans Bengali: Hind Siliguri draws ১ like ৯/৭ --}}
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600&text=%E0%A7%A6%E0%A7%A7%E0%A7%A8%E0%A7%A9%E0%A7%AA%E0%A7%AB%E0%A7%AC%E0%A7%AD%E0%A7%AE%E0%A7%AF&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v={{ @filemtime(public_path('assets/css/style.css')) }}">
 @include('partials.icons')
 </head>
 <body class="@yield('body_class')" data-assets="{{ asset('assets') }}">
@@ -20,6 +22,6 @@
   <div class="credit-bar">@include('partials.credit')</div>
 @endunless
 
-<script src="{{ asset('assets/js/main.js') }}"></script>
+<script src="{{ asset('assets/js/main.js') }}?v={{ @filemtime(public_path('assets/js/main.js')) }}"></script>
 </body>
 </html>
