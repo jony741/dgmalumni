@@ -1,20 +1,20 @@
 @php use App\Models\ActivityLog; @endphp
 <div style="display:grid;gap:.75rem;font-size:.875rem">
   <div style="display:grid;grid-template-columns:max-content 1fr;gap:.25rem 1rem">
-    <span style="opacity:.6">When</span><span>{{ $log->created_at->format('d M Y, h:i:s A') }} ({{ $log->created_at->diffForHumans() }})</span>
-    <span style="opacity:.6">Who</span><span><b>{{ $log->causerDisplay() }}</b></span>
-    <span style="opacity:.6">What</span><span>{{ $log->description }}</span>
-    <span style="opacity:.6">Record</span><span>{{ $log->subjectKind() }}: {{ $log->subject_label }}</span>
-    @if ($log->ip)<span style="opacity:.6">IP address</span><span>{{ $log->ip }}</span>@endif
+    <span style="opacity:.6">{{ __('When') }}</span><span>{{ $log->created_at->format('d M Y, h:i:s A') }} ({{ $log->created_at->diffForHumans() }})</span>
+    <span style="opacity:.6">{{ __('Who') }}</span><span><b>{{ $log->causerDisplay() }}</b></span>
+    <span style="opacity:.6">{{ __('What') }}</span><span>{{ $log->displayDescription() }}</span>
+    <span style="opacity:.6">{{ __('Record') }}</span><span>{{ $log->subjectKind() }}: {{ $log->subject_label }}</span>
+    @if ($log->ip)<span style="opacity:.6">{{ __('IP address') }}</span><span>{{ $log->ip }}</span>@endif
   </div>
 
   @if ($log->changes)
     <table style="width:100%;border-collapse:collapse">
       <thead>
         <tr style="text-align:left;border-bottom:1px solid rgba(127,127,127,.3)">
-          <th style="padding:.4rem .5rem">Field</th>
-          @unless ($log->event === 'created')<th style="padding:.4rem .5rem">Before</th>@endunless
-          <th style="padding:.4rem .5rem">{{ $log->event === 'created' ? 'Value' : 'After' }}</th>
+          <th style="padding:.4rem .5rem">{{ __('Field') }}</th>
+          @unless ($log->event === 'created')<th style="padding:.4rem .5rem">{{ __('Before') }}</th>@endunless
+          <th style="padding:.4rem .5rem">{{ $log->event === 'created' ? __('Value') : __('After') }}</th>
         </tr>
       </thead>
       <tbody>

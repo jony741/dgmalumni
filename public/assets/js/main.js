@@ -5,30 +5,51 @@
   const GALLERY = [
     { src: "campus-building.jpg", cat: "campus", cap: "মাদ্রাসার নতুন চারতলা ভবন", size: "wide" },
     { src: "masjid-minaret.jpg", cat: "masjid", cap: "মসজিদ ও সুউচ্চ মিনার", size: "tall" },
+    { src: "campus-gate.jpg", cat: "campus", cap: "আলহাজ্ব এম. এ. কাশেম কমপ্লেক্স — প্রধান ফটক", size: "tall" },
     { src: "reunion-banner.jpg", cat: "reunion", cap: "২০২৪ — প্রাক্তনদের ঈদ পুনর্মিলনী" },
+    { src: "reunion-speech-4.jpg", cat: "reunion", cap: "পুনর্মিলনী ও আলোচনা সভায় বক্তব্য", size: "wide" },
     { src: "campus-gathering.jpg", cat: "campus", cap: "নতুন ভবনের সামনে প্রাক্তনরা" },
     { src: "reunion-hall-2.jpg", cat: "reunion", cap: "আলোচনা সভায় প্রাক্তনদের উপস্থিতি", size: "wide" },
     { src: "masjid-sky.jpg", cat: "masjid", cap: "নীল আকাশের নিচে মাদ্রাসা মসজিদ" },
+    { src: "campus-students-1.jpg", cat: "campus", cap: "নতুন ভবনের সামনে শিক্ষার্থীরা", size: "wide" },
     { src: "campus-front-3.jpg", cat: "campus", cap: "পুরোনো ভবনের সামনে গ্রুপ ছবি" },
     { src: "reunion-guests.jpg", cat: "reunion", cap: "অতিথি ও আয়োজকবৃন্দ", size: "tall" },
     { src: "reunion-friends-4.jpg", cat: "reunion", cap: "ফুলেল শুভেচ্ছায় বরণ" },
+    { src: "reunion-speech-5.jpg", cat: "reunion", cap: "আলোচনা সভায় প্রাক্তনদের অংশগ্রহণ", size: "tall" },
     { src: "masjid-group-1.jpg", cat: "masjid", cap: "মসজিদ প্রাঙ্গণে বন্ধুরা" },
+    { src: "masjid-courtyard.jpg", cat: "masjid", cap: "মসজিদ প্রাঙ্গণ, মিনার ও নতুন ভবন", size: "tall" },
     { src: "reunion-speech-2.jpg", cat: "reunion", cap: "প্রাক্তনদের স্মৃতিচারণ", size: "wide" },
     { src: "campus-front-1.jpg", cat: "campus", cap: "মাদ্রাসা প্রাঙ্গণে পুনর্মিলনী" },
+    { src: "campus-field-2.jpg", cat: "campus", cap: "মাঠে শিক্ষক ও শিক্ষার্থীদের গ্রুপ ছবি", size: "wide" },
     { src: "masjid-yard.jpg", cat: "masjid", cap: "মসজিদের সামনে প্রাক্তনদের মিলনমেলা" },
     { src: "reunion-friends-1.jpg", cat: "reunion", cap: "বহু বছর পর দেখা" },
     { src: "campus-front-2.jpg", cat: "campus", cap: "মাদ্রাসা ভবন ও প্রাক্তনরা", size: "wide" },
     { src: "reunion-stage-1.jpg", cat: "reunion", cap: "মঞ্চে আলোচনা" },
+    { src: "campus-old-building-1.jpg", cat: "campus", cap: "পুরোনো ভবনের বারান্দায় এক ফ্রেমে" },
     { src: "masjid-group-3.jpg", cat: "masjid", cap: "সবুজ চত্বরে প্রাক্তনরা" },
+    { src: "campus-field-1.jpg", cat: "campus", cap: "মাদ্রাসা মাঠে শিক্ষক-শিক্ষার্থীদের সারি" },
     { src: "reunion-friends-7.jpg", cat: "reunion", cap: "সহপাঠীদের আড্ডা" }
   ];
-  const WALL = ["reunion-friends-1", "reunion-hall-1", "reunion-friends-3", "reunion-stage-2", "reunion-friends-5", "reunion-speech-1", "reunion-friends-6", "reunion-hall-3", "reunion-friends-2", "reunion-speech-3", "reunion-friends-8", "masjid-group-2", "campus-selfie", "reunion-friends-7"];
+  const WALL = ["reunion-friends-1", "reunion-hall-1", "reunion-friends-3", "reunion-stage-2", "reunion-friends-5", "reunion-speech-1", "reunion-friends-6", "reunion-hall-3", "reunion-friends-2", "reunion-speech-3", "reunion-friends-8", "masjid-group-2", "campus-selfie", "campus-students-2", "campus-old-building-2", "reunion-friends-7"];
   /* ================================== */
 
   const bn = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const $ = s => document.querySelector(s);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const home = document.body.classList.contains("home");
+  const fine = !calm && matchMedia("(hover:hover)").matches; // desktop pointer effects
+  // a small burst of gold stars at a screen point (homepage celebration)
+  const burst = (x, y, n = 10) => {
+    if (calm) return;
+    for (let k = 0; k < n; k++) {
+      const s = document.createElement("i"), a = k / n * 6.283 + Math.random() * .5, d = 40 + Math.random() * 55;
+      s.className = "burst";
+      s.style.cssText = `left:${x}px;top:${y}px;--dx:${(Math.cos(a) * d).toFixed(1)}px;--dy:${(Math.sin(a) * d).toFixed(1)}px`;
+      s.addEventListener("animationend", () => s.remove());
+      document.body.appendChild(s);
+    }
+  };
 
   // preloader
   const loader = $(".loader");
@@ -36,10 +57,12 @@
   if (loader) { addEventListener("load", () => setTimeout(ready, calm ? 0 : 1500)); setTimeout(ready, 4500); } else ready();
 
   // nav + progress
-  const nav = $(".nav"), bar = $(".progress");
+  const nav = $(".nav"), bar = $(".progress"), toTop = $(".to-top"), ring = toTop && toTop.querySelector(".tt-ring");
   const onScroll = () => {
     nav && nav.classList.toggle("solid", scrollY > 40);
-    if (bar) bar.style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})`;
+    const p = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    if (bar) bar.style.transform = `scaleX(${p})`;
+    if (toTop) { toTop.classList.toggle("show", scrollY > innerHeight * .8); ring.style.strokeDashoffset = 100 - Math.min(1, p) * 100; }
   };
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
   const menuBtn = $(".menu-btn"), links = $(".links");
@@ -54,6 +77,68 @@
   }), { threshold: .12 });
   const watch = root => root.querySelectorAll(".reveal").forEach(el => revealObs.observe(el));
   watch(document);
+  document.querySelectorAll("[data-in]").forEach(el => revealObs.observe(el));
+  document.querySelectorAll("[data-stagger]").forEach(p => [...p.children].forEach((c, i) => c.style.setProperty("--i", i)));
+
+  // homepage: nav scrollspy (gold underline under the section in view)
+  const spyLinks = home ? [...document.querySelectorAll('.links a[href^="#"]')] : [];
+  if (spyLinks.length) {
+    const map = new Map([[$(".hero"), null]]);
+    spyLinks.forEach(a => { const sec = document.querySelector(a.getAttribute("href")); if (sec) map.set(sec, a); });
+    const spy = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      spyLinks.forEach(a => a.classList.toggle("on", a === map.get(e.target)));
+    }), { rootMargin: "-45% 0px -50% 0px" });
+    map.forEach((_, sec) => sec && spy.observe(sec));
+  }
+
+  // homepage: teachers' quote appears word by word (split on spaces so Bangla conjuncts stay whole)
+  const quote = home && !calm && $(".teachers blockquote");
+  if (quote) {
+    let qi = 0;
+    const split = node => [...node.childNodes].forEach(n => {
+      if (n.nodeType === 1) return split(n);
+      if (n.nodeType !== 3) return;
+      const frag = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach(w => {
+        if (!w) return;
+        if (/^\s+$/.test(w)) return frag.append(w);
+        const sp = document.createElement("span"); sp.className = "qw"; sp.style.setProperty("--i", qi++); sp.textContent = w; frag.append(sp);
+      });
+      n.replaceWith(frag);
+    });
+    split(quote);
+  }
+
+  // homepage: hero pointer parallax + magnetic gold buttons with a star burst
+  const hero = home && $(".hero");
+  if (hero && fine) {
+    hero.classList.add("px");
+    let raf = 0, px = 0, py = 0;
+    hero.addEventListener("pointermove", e => {
+      px = e.clientX / innerWidth * 2 - 1; py = e.clientY / innerHeight * 2 - 1;
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; hero.style.setProperty("--px", px.toFixed(3)); hero.style.setProperty("--py", py.toFixed(3)); });
+    });
+    hero.addEventListener("pointerleave", () => { hero.style.setProperty("--px", 0); hero.style.setProperty("--py", 0); });
+  }
+  if (home && !calm) document.querySelectorAll("main .btn-gold").forEach(b => {
+    if (fine) {
+      b.addEventListener("pointermove", e => {
+        const r = b.getBoundingClientRect();
+        b.style.translate = `${((e.clientX - r.left - r.width / 2) * .22).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * .35).toFixed(1)}px`;
+      });
+      b.addEventListener("pointerleave", () => { b.style.translate = ""; });
+    }
+    b.addEventListener("click", e => {
+      const r = b.getBoundingClientRect();
+      burst(e.detail ? e.clientX : r.left + r.width / 2, e.detail ? e.clientY : r.top + r.height / 2, 12);
+      const href = b.getAttribute("href") || "";
+      // let the burst show for a moment before leaving the page (plain clicks only)
+      if (href && !href.startsWith("#") && e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && !b.target) {
+        e.preventDefault(); setTimeout(() => { location.href = b.href; }, 320);
+      }
+    });
+  });
 
   // hero slideshow
   const slides = [...document.querySelectorAll(".slides img")], dots = $(".dots");
@@ -100,7 +185,7 @@
   const countObs = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     const el = e.target, to = +el.dataset.count, from = +(el.dataset.from || 0), t0 = performance.now(), dur = 2000;
-    const step = t => { const p = Math.min(1, (t - t0) / dur); el.textContent = bn(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); };
+    const step = t => { const p = Math.min(1, (t - t0) / dur); el.textContent = bn(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); else if (home && !calm) { el.classList.add("glow"); const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 8); } };
     requestAnimationFrame(step); countObs.unobserve(el);
   }), { threshold: .5 });
   document.querySelectorAll("[data-count]").forEach(el => countObs.observe(el));
@@ -114,7 +199,15 @@
       const units = [["দিন", 86400000], ["ঘণ্টা", 3600000], ["মিনিট", 60000], ["সেকেন্ড", 1000]];
       cd.innerHTML = units.map(([l]) => `<div class="cd"><b>০</b><span>${l}</span></div>`).join("");
       const bs = cd.querySelectorAll("b");
-      const tick = () => { let left = Math.max(0, target - Date.now()); units.forEach(([, ms], i) => { const v = Math.floor(left / ms); left -= v * ms; bs[i].textContent = bn(String(v).padStart(2, "0")); }); };
+      const tick = () => {
+        let left = Math.max(0, target - Date.now());
+        units.forEach(([, ms], i) => {
+          const v = Math.floor(left / ms), t = bn(String(v).padStart(2, "0")); left -= v * ms;
+          if (bs[i].textContent === t) return;
+          bs[i].textContent = t;
+          if (home && !calm && bs[i].animate && !document.hidden) bs[i].animate([{ transform: "rotateX(-90deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 450, easing: "cubic-bezier(.2,.8,.2,1)" });
+        });
+      };
       tick(); setInterval(tick, 1000);
     }
   }
@@ -140,7 +233,7 @@
   const w1 = $("#wall1"), w2 = $("#wall2");
   if (w1) {
     const row = list => { const h = list.map(n => `<img src="${IMG + n}.jpg" alt="প্রাক্তনদের পুনর্মিলনীর মুহূর্ত" loading="lazy">`).join(""); return h + h; };
-    w1.innerHTML = row(WALL.slice(0, 7)); w2.innerHTML = row(WALL.slice(7));
+    const half = Math.ceil(WALL.length / 2); w1.innerHTML = row(WALL.slice(0, half)); w2.innerHTML = row(WALL.slice(half));
   }
 
   // gallery
@@ -150,20 +243,41 @@
       `<figure class="tile ${g.size || ""} reveal zoom" data-cat="${esc(g.cat)}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(g.cap)}">
         <img src="${IMG + esc(g.src)}" alt="${esc(g.cap)}" loading="lazy"><figcaption>${esc(g.cap)}</figcaption></figure>`).join("");
     watch(grid);
+    let filterRun = 0;
     document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
       document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-pressed", x === t));
-      const c = t.dataset.filter;
-      grid.querySelectorAll(".tile").forEach(el => el.classList.toggle("hide", c !== "all" && el.dataset.cat !== c));
+      const c = t.dataset.filter, tiles = [...grid.querySelectorAll(".tile")], want = el => c === "all" || el.dataset.cat === c;
+      if (calm || !home) return tiles.forEach(el => el.classList.toggle("hide", !want(el)));
+      const run = ++filterRun;
+      tiles.forEach(el => { el.classList.remove("pop"); if (!el.classList.contains("hide")) el.classList.add("out"); });
+      setTimeout(() => {
+        if (run !== filterRun) return;
+        let i = 0;
+        tiles.forEach(el => {
+          el.classList.remove("out");
+          const on = want(el); el.classList.toggle("hide", !on);
+          if (on) { el.classList.add("in"); el.style.setProperty("--i", i++); void el.offsetWidth; el.classList.add("pop"); }
+        });
+      }, 260);
     }));
+    grid.addEventListener("animationend", e => e.target.classList.remove("pop"));
     const lb = $("#lightbox"), lbImg = lb.querySelector("img"), lbCap = lb.querySelector("p");
     let cur = 0;
     const visible = () => [...grid.querySelectorAll(".tile:not(.hide)")].map(t => +t.dataset.i);
     const show = i => { cur = i; lbImg.src = IMG + GALLERY[i].src; lbImg.alt = GALLERY[i].cap; lbCap.textContent = GALLERY[i].cap; };
-    const move = d => { const v = visible(); show(v[(v.indexOf(cur) + d + v.length) % v.length]); };
-    const open = i => { show(i); lb.classList.add("open"); lb.querySelector(".lb-close").focus(); };
+    const anim = (frames, ms) => { if (calm || !home || !lbImg.animate) return; (lbImg.decode ? lbImg.decode() : Promise.resolve()).then(() => lbImg.animate(frames(), { duration: ms, easing: "cubic-bezier(.2,.7,.2,1)" })).catch(() => {}); };
+    const move = d => { const v = visible(); show(v[(v.indexOf(cur) + d + v.length) % v.length]); anim(() => [{ opacity: 0, transform: `translateX(${d * 40}px) scale(.97)` }, { opacity: 1, transform: "none" }], 380); };
+    const open = (i, from) => {
+      show(i); lb.classList.add("open"); lb.querySelector(".lb-close").focus();
+      if (from) anim(() => {
+        const a = from.getBoundingClientRect(), b = lbImg.getBoundingClientRect();
+        if (!b.width) return [{ opacity: 0 }, { opacity: 1 }];
+        return [{ transform: `translate(${(a.left + a.width / 2 - b.left - b.width / 2).toFixed(1)}px,${(a.top + a.height / 2 - b.top - b.height / 2).toFixed(1)}px) scale(${(a.width / b.width).toFixed(3)})`, opacity: .5 }, { transform: "none", opacity: 1 }];
+      }, 520);
+    };
     const close = () => lb.classList.remove("open");
-    grid.addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) open(+t.dataset.i); });
-    grid.addEventListener("keydown", e => { const t = e.target.closest(".tile"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(+t.dataset.i); } });
+    grid.addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) open(+t.dataset.i, t); });
+    grid.addEventListener("keydown", e => { const t = e.target.closest(".tile"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(+t.dataset.i, t); } });
     lb.querySelector(".lb-close").addEventListener("click", close);
     lb.querySelector(".lb-prev").addEventListener("click", () => move(-1));
     lb.querySelector(".lb-next").addEventListener("click", () => move(1));

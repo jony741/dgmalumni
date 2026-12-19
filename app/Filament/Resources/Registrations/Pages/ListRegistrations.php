@@ -17,12 +17,12 @@ class ListRegistrations extends ListRecords
     {
         return [
             Action::make('export')
-                ->label('Export CSV')
+                ->label(__('Export CSV'))
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->color('gray')
-                ->tooltip('Downloads the rows that match the current search and filters')
+                ->tooltip(__('Downloads the rows that match the current search and filters'))
                 ->action(fn () => RegistrationsCsv::download($this->getFilteredSortedTableQuery())),
-            CreateAction::make()->label('Add offline registration')->icon(Heroicon::OutlinedPlus),
+            CreateAction::make()->label(__('Add offline registration'))->icon(Heroicon::OutlinedPlus),
         ];
     }
 }

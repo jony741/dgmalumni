@@ -9,5 +9,8 @@ class ListActivityLogs extends ListRecords
 {
     protected static string $resource = ActivityLogResource::class;
 
-    protected ?string $subheading = 'Every addition and change, with who made it. Students\' own profile edits are included. Entries cannot be edited or deleted.';
+    public function getSubheading(): ?string
+    {
+        return __("Every addition and change, with who made it. Students' own profile edits are included. Entries cannot be edited or deleted.");
+    }
 }

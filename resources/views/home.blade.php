@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'সুবর্ণজয়ন্তী উদযাপন')
-@section('body_class', 'loading')
+@section('body_class', 'loading home')
 
 @section('content')
 
@@ -69,14 +69,14 @@
           <linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e2a2"/><stop offset="1" stop-color="#c79232"/></linearGradient>
           <radialGradient id="eh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f6dc96" stop-opacity=".45"/><stop offset="1" stop-color="#f6dc96" stop-opacity="0"/></radialGradient>
         </defs>
-        <circle cx="200" cy="200" r="200" fill="url(#eh)"/>
+        <circle class="e-halo" cx="200" cy="200" r="200" fill="url(#eh)"/>
         <g class="spin-r"><circle cx="200" cy="200" r="182" fill="none" stroke="#d9ad55" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 12"/></g>
-        <g class="spin"><g transform="translate(200 200)" fill="none" stroke="url(#eg)" stroke-width="1.6"><rect x="-140" y="-140" width="280" height="280" transform="rotate(22.5)"/><rect x="-140" y="-140" width="280" height="280" transform="rotate(67.5)"/></g></g>
+        <g class="spin"><g transform="translate(200 200)" fill="none" stroke="url(#eg)" stroke-width="1.6"><rect class="e-draw" x="-140" y="-140" width="280" height="280" transform="rotate(22.5)"/><rect class="e-draw" x="-140" y="-140" width="280" height="280" transform="rotate(67.5)" style="animation-delay:.6s"/></g></g>
         <g transform="translate(200 200)">
-          <g fill="url(#eg)"><rect x="-108" y="-108" width="216" height="216"/><rect x="-108" y="-108" width="216" height="216" transform="rotate(45)"/></g>
-          <circle r="92" fill="#0b3a2d" stroke="#f6dc96" stroke-width="3"/>
-          <text y="26" text-anchor="middle" font-family="Tiro Bangla, serif" font-size="96" fill="#f6dc96">৫০</text>
-          <text y="62" text-anchor="middle" font-family="Hind Siliguri, sans-serif" font-size="22" font-weight="600" fill="#d9ad55">বছর</text>
+          <g class="e-star" fill="url(#eg)"><rect x="-108" y="-108" width="216" height="216"/><rect x="-108" y="-108" width="216" height="216" transform="rotate(45)"/></g>
+          <circle class="e-ring" r="92" fill="#0b3a2d" stroke="#f6dc96" stroke-width="3"/>
+          <text class="e-num" y="26" text-anchor="middle" font-family="Tiro Bangla, serif" font-size="96" fill="#f6dc96">৫০</text>
+          <text class="e-num" style="animation-delay:1.9s" y="62" text-anchor="middle" font-family="Hind Siliguri, sans-serif" font-size="22" font-weight="600" fill="#d9ad55">বছর</text>
         </g>
       </svg>
     </div>
@@ -102,15 +102,25 @@
   <div class="wrap two">
     <div class="reveal zoom">
       <div class="arch">
-        <img src="{{ asset('assets/images/real/founder.jpg') }}" alt="প্রতিষ্ঠাতা জনাব এম. এ. কাশেম" loading="lazy">
-        <div class="plaque">প্রতিষ্ঠাতা · ১৯৭৩</div>
+        <img src="{{ asset('assets/images/real/founder.png') }}" alt="প্রতিষ্ঠাতা আলহাজ্ব এম. এ. কাশেম" loading="lazy">
+        <span class="sheen" aria-hidden="true"></span>
+        <div class="plaque">আলহাজ্ব এম. এ. কাশেম</div>
       </div>
+      <ul class="roles" data-stagger>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg><span><b>সদস্য ও সাবেক চেয়ারম্যান, বোর্ড অব ট্রাস্টিজ</b><a href="https://www.northsouth.edu/about/bot/" target="_blank" rel="noopener">নর্থ সাউথ ইউনিভার্সিটি ↗</a></span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg><span><b>প্রতিষ্ঠাতা আজীবন সদস্য</b>এনএসইউ ট্রাস্ট (নর্থ সাউথ ইউনিভার্সিটি)</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v9M19 10v9M9 10v9M15 10v9M3 21h18"/></svg><span><b>চেয়ারম্যান</b>সাউথইস্ট ব্যাংক পিএলসি</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2M10 21v-3h4v3"/></svg><span><b>চেয়ারম্যান</b>রোজ কর্নার (প্রা.) লিমিটেড</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12l4-4 4 2 3-2 7 5-6 5-4-3-3 2-5-5z"/><path d="M11 10l3 3"/></svg><span><b>সাবেক সভাপতি</b>ফেডারেশন অব বাংলাদেশ চেম্বার্স অব কমার্স অ্যান্ড ইন্ডাস্ট্রি (এফবিসিসিআই)</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l9 5H3z"/><path d="M5 10v7M9.5 10v7M14.5 10v7M19 10v7M3 20h18"/></svg><span><b>সাবেক চেয়ারম্যান</b>অ্যাসোসিয়েশন অব প্রাইভেট ইউনিভার্সিটিজ অব বাংলাদেশ (এপিইউবি)</span></li>
+      </ul>
     </div>
     <div class="reveal d1">
       <div class="kicker">আমাদের প্রতিষ্ঠাতা</div>
       <h2>একজন স্বপ্নদ্রষ্টার <span class="gold-text">আলোকিত উত্তরাধিকার</span></h2>
-      <p class="lead" style="margin-top:18px">১৯৭৩ সালে সম্মানিত প্রতিষ্ঠাতা জনাব এম. এ. কাশেম সাহেবের হাতে যে প্রদীপ জ্বলেছিল, পঞ্চাশ বছর ধরে তা এলাকার হাজারো শিক্ষার্থীর জীবনে জ্ঞান, আদব ও ঈমানের আলো ছড়িয়েছে। আজ সেই প্রতিষ্ঠানের শিক্ষার্থীরা দেশে-বিদেশে ব্যবসা, চাকরি ও নানা পেশায় সফলভাবে প্রতিষ্ঠিত।</p>
+      <p class="lead" style="margin-top:18px">১৯৭৩ সালে সম্মানিত প্রতিষ্ঠাতা আলহাজ্ব এম. এ. কাশেম সাহেবের হাতে যে প্রদীপ জ্বলেছিল, পঞ্চাশ বছর ধরে তা এলাকার হাজারো শিক্ষার্থীর জীবনে জ্ঞান, আদব ও ঈমানের আলো ছড়িয়েছে। আজ সেই প্রতিষ্ঠানের শিক্ষার্থীরা দেশে-বিদেশে ব্যবসা, চাকরি ও নানা পেশায় সফলভাবে প্রতিষ্ঠিত।</p>
       <div class="pair">
+        <figure class="full"><img src="{{ asset('assets/images/real/founder-president-3.jpg') }}" alt="মহামান্য রাষ্ট্রপতির সাথে প্রতিষ্ঠাতা" loading="lazy"><figcaption>মহামান্য রাষ্ট্রপতির সাথে সৌজন্য সাক্ষাৎ</figcaption></figure>
         <figure><img src="{{ asset('assets/images/real/founder-president-1.jpg') }}" alt="রাষ্ট্রপতির সাথে প্রতিষ্ঠাতা" loading="lazy"><figcaption>মহামান্য রাষ্ট্রপতির সাথে প্রতিষ্ঠাতা</figcaption></figure>
         <figure><img src="{{ asset('assets/images/real/founder-president-2.jpg') }}" alt="বঙ্গভবনে প্রতিষ্ঠাতা" loading="lazy"><figcaption>বঙ্গভবনে সৌজন্য সাক্ষাৎ</figcaption></figure>
       </div>
@@ -122,8 +132,8 @@
 <section class="band" id="journey">
   <div class="wrap">
     <div class="center reveal"><div class="kicker">৫০ বছরের পথচলা</div><h2>১৯৭৩ থেকে <span class="gold-text">সুবর্ণজয়ন্তী</span></h2></div>
-    <div class="journey">
-      <div class="step reveal"><span class="yr">১৯৭৩</span><img src="{{ asset('assets/images/real/campus-front-1.jpg') }}" alt="মাদ্রাসার পুরোনো ভবন" loading="lazy"><h3>প্রতিষ্ঠা</h3><p>জনাব এম. এ. কাশেম সাহেবের উদ্যোগে মাদ্রাসার যাত্রা শুরু।</p></div>
+    <div class="journey" data-in data-stagger>
+      <div class="step reveal"><span class="yr">১৯৭৩</span><img src="{{ asset('assets/images/real/campus-front-1.jpg') }}" alt="মাদ্রাসার পুরোনো ভবন" loading="lazy"><h3>প্রতিষ্ঠা</h3><p>আলহাজ্ব এম. এ. কাশেম সাহেবের উদ্যোগে মাদ্রাসার যাত্রা শুরু।</p></div>
       <div class="step reveal d1"><span class="yr">বিকাশ</span><img src="{{ asset('assets/images/real/masjid-sky.jpg') }}" alt="মাদ্রাসা মসজিদ" loading="lazy"><h3>আলিম মাদ্রাসা ও মসজিদ</h3><p>আলিম স্তর পর্যন্ত শিক্ষা, সুদৃশ্য মসজিদ ও সুউচ্চ মিনার।</p></div>
       <div class="step reveal d2"><span class="yr">২০২৪</span><img src="{{ asset('assets/images/real/reunion-banner.jpg') }}" alt="২০২৪ সালের পুনর্মিলনী" loading="lazy"><h3>প্রাক্তনদের ঈদ পুনর্মিলনী</h3><p>সুবর্ণজয়ন্তী উপলক্ষে আলোচনা সভা ও রেজিস্ট্রেশন উৎসব।</p></div>
       <div class="step reveal d3"><span class="yr">২০২৭</span><img src="{{ asset('assets/images/real/campus-building.jpg') }}" alt="নতুন চারতলা ভবন" loading="lazy"><h3>সুবর্ণজয়ন্তী মহামিলন</h3><p>জানুয়ারির শেষ সপ্তাহে (সম্ভাব্য) ৫০ বছর পূর্তির মূল উদযাপন।</p></div>
@@ -196,10 +206,11 @@
 <section class="band" id="join">
   <div class="wrap">
     <div class="invite reveal zoom">
+      <div class="floaters" aria-hidden="true"><i style="--x:6%;--d:11s;--w:-1s;--s:.7"></i><i style="--x:18%;--d:14s;--w:-6s;--s:1"></i><i style="--x:31%;--d:10s;--w:-3s;--s:.55"></i><i style="--x:47%;--d:16s;--w:-9s;--s:.8"></i><i style="--x:62%;--d:12s;--w:-4s;--s:1.1"></i><i style="--x:74%;--d:15s;--w:-11s;--s:.6"></i><i style="--x:86%;--d:11s;--w:-7s;--s:.9"></i><i style="--x:95%;--d:13s;--w:-2s;--s:.65"></i></div>
       <div class="kicker" style="justify-content:center">আয়োজনে সরাসরি যুক্ত হওয়ার আমন্ত্রণ</div>
       <h2>এই আয়োজন <span class="gold-text">আমাদের নিজেদের</span></h2>
       <p>যেসব প্রাক্তন ভাই পরিকল্পনা, প্রস্তুতি ও বাস্তবায়নের কাজে সরাসরি সহযোগিতা করতে আগ্রহী ও সক্ষম, তাঁদেরকে আয়োজক টিমে যুক্ত হওয়ার আন্তরিক আমন্ত্রণ। এলাকায় থাকুন কিংবা একটু দূরে — সপ্তাহে কিছুটা সময় দিতে পারলেই আপনি এই টিমের অংশ।</p>
-      <ul class="tasks"><li>পরিকল্পনা ও সমন্বয় সভা</li><li>উপ-কমিটির দায়িত্ব</li><li>অনুষ্ঠানের দিন স্বেচ্ছাসেবা</li><li>ব্যাচের সহপাঠীদের যুক্ত করা</li><li>স্মরণিকার লেখা ও পুরোনো ছবি</li></ul>
+      <ul class="tasks" data-stagger><li>পরিকল্পনা ও সমন্বয় সভা</li><li>উপ-কমিটির দায়িত্ব</li><li>অনুষ্ঠানের দিন স্বেচ্ছাসেবা</li><li>ব্যাচের সহপাঠীদের যুক্ত করা</li><li>স্মরণিকার লেখা ও পুরোনো ছবি</li></ul>
       <div class="cta"><a class="btn btn-gold" href="{{ route('register') }}">এখনই নিবন্ধন করুন →</a><a class="btn btn-ghost" href="#contact">যোগাযোগ করুন</a></div>
     </div>
   </div>
@@ -237,5 +248,6 @@
   <p></p>
 </div>
 
+<a class="to-top" href="#top" aria-label="উপরে যান"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="tt-bg" cx="24" cy="24" r="21"/><circle class="tt-ring" cx="24" cy="24" r="21" pathLength="100"/><path d="M24 31V17m-6 6 6-6 6 6"/></svg></a>
 <a class="wa" href="https://wa.me/8801820193313" aria-label="হোয়াটসঅ্যাপে যোগাযোগ"><svg viewBox="0 0 32 32"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.2 3.2 0 0 0 2.1-1.5 2.6 2.6 0 0 0 .2-1.5c-.1-.1-.3-.2-.7-.4z"/></svg></a>
 @endsection

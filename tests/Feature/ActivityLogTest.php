@@ -24,8 +24,10 @@ class ActivityLogTest extends TestCase
 
     private function admin(): User
     {
-        $admin = User::factory()->create(['is_active' => true, 'name' => 'Admin Rahim']);
+        // English, so the assertions below read the untranslated labels (the panel defaults to Bangla).
+        $admin = User::factory()->superAdmin()->create(['is_active' => true, 'name' => 'Admin Rahim', 'locale' => 'en']);
         $this->actingAs($admin);
+        app()->setLocale('en');
         Filament::setCurrentPanel('admin');
 
         return $admin;
@@ -97,6 +99,8 @@ class ActivityLogTest extends TestCase
         $log = ActivityLog::where('event', 'updated')->sole();
         $this->assertSame('Student updated own profile', $log->description);
         $this->assertSame($me->id, $log->causer_id);
+        $this->assertStringStartsWith('শিক্ষার্থী (নিজে): Karim', $log->causerDisplay()); // Bangla is the default
+        app()->setLocale('en');
         $this->assertStringStartsWith('Student (self): Karim', $log->causerDisplay());
         $this->assertSame(['old' => 'Karim', 'new' => 'Karim Uddin'], $log->changes['name']);
         $this->assertSame(['old' => 'Student', 'new' => 'Engineer'], $log->changes['profession']);

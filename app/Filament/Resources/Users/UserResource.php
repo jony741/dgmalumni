@@ -22,11 +22,22 @@ class UserResource extends Resource
 
     protected static ?int $navigationSort = 4;
 
-    protected static ?string $modelLabel = 'admin user';
-
-    protected static ?string $navigationLabel = 'Admin users';
-
     protected static ?string $recordTitleAttribute = 'name';
+
+    public static function getModelLabel(): string
+    {
+        return __('admin user');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin users');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Admin users');
+    }
 
     public static function form(Schema $schema): Schema
     {

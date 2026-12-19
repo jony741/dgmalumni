@@ -12,7 +12,8 @@ class PagesTest extends TestCase
             ->assertOk()
             ->assertSee('সুবর্ণজয়ন্তী')
             ->assertSee(asset('assets/css/style.css'), false)
-            ->assertSee(asset('assets/images/real/founder.jpg'), false)
+            ->assertSee(asset('assets/images/real/founder.png'), false)
+            ->assertSee('আলহাজ্ব এম. এ. কাশেম')
             ->assertSee(route('register'), false);
     }
 

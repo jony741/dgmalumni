@@ -28,7 +28,7 @@ class ViewRegistration extends ViewRecord
                 RegistrationActions::copyDetails(),
                 RegistrationActions::resetPassword(),
                 RegistrationActions::openVerify(),
-            ])->label('Login & card')->button()->color('gray'),
+            ])->label(__('Login & card'))->button()->color('gray'),
             EditAction::make(),
         ];
     }

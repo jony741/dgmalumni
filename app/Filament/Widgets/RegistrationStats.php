@@ -19,6 +19,11 @@ class RegistrationStats extends StatsOverviewWidget
 
     protected int|array|null $columns = 4;
 
+    private static function paidUnpaid(int $paid, int $unpaid): string
+    {
+        return __(':paid paid · :unpaid unpaid', ['paid' => number_format($paid), 'unpaid' => number_format($unpaid)]);
+    }
+
     /**
      * @return array<int, Stat>
      */
@@ -41,19 +46,17 @@ class RegistrationStats extends StatsOverviewWidget
         $paid = $count(status: RegistrationPaymentStatus::Paid);
 
         return [
-            Stat::make('Total registrations', number_format($total))
-                ->description(number_format($paid).' paid · '.number_format($total - $paid).' unpaid')
+            Stat::make(__('Total registrations'), number_format($total))
+                ->description(self::paidUnpaid($paid, $total - $paid))
                 ->color('primary'),
-            Stat::make('Online', number_format($count(RegistrationSource::Online)))
-                ->description(number_format($count(RegistrationSource::Online, RegistrationPaymentStatus::Paid)).' paid · '
-                    .number_format($count(RegistrationSource::Online, RegistrationPaymentStatus::Unpaid)).' unpaid')
+            Stat::make(__('Online'), number_format($count(RegistrationSource::Online)))
+                ->description(self::paidUnpaid($count(RegistrationSource::Online, RegistrationPaymentStatus::Paid), $count(RegistrationSource::Online, RegistrationPaymentStatus::Unpaid)))
                 ->color('info'),
-            Stat::make('Offline (paper)', number_format($count(RegistrationSource::Offline)))
-                ->description(number_format($count(RegistrationSource::Offline, RegistrationPaymentStatus::Paid)).' paid · '
-                    .number_format($count(RegistrationSource::Offline, RegistrationPaymentStatus::Unpaid)).' unpaid')
+            Stat::make(__('Offline (paper)'), number_format($count(RegistrationSource::Offline)))
+                ->description(self::paidUnpaid($count(RegistrationSource::Offline, RegistrationPaymentStatus::Paid), $count(RegistrationSource::Offline, RegistrationPaymentStatus::Unpaid)))
                 ->color('gray'),
-            Stat::make('Collected', '৳'.number_format($online + $offline))
-                ->description('bKash ৳'.number_format($online).' · offline ৳'.number_format($offline))
+            Stat::make(__('Collected'), '৳'.number_format($online + $offline))
+                ->description(__('bKash ৳:online · offline ৳:offline', ['online' => number_format($online), 'offline' => number_format($offline)]))
                 ->color('success'),
         ];
     }

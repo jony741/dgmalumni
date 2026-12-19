@@ -95,7 +95,7 @@ class Payment extends Model
 
     protected function activityDescription(string $event, array $changes): string
     {
-        $method = $this->method?->getLabel() ?? 'Payment';
+        $method = $this->method?->englishLabel() ?? 'Payment';
 
         return match (true) {
             ! $this->isOffline() => 'bKash payment completed'.($this->trx_id ? ' (TrxID '.$this->trx_id.')' : ''),

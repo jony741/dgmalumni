@@ -22,6 +22,14 @@ class UserFactory extends Factory
      *
      * @return array<string, mixed>
      */
+    /**
+     * An admin who can add and edit other admins.
+     */
+    public function superAdmin(): static
+    {
+        return $this->state(fn () => ['is_super_admin' => true]);
+    }
+
     public function definition(): array
     {
         return [

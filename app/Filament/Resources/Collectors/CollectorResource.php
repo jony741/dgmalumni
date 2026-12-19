@@ -22,11 +22,22 @@ class CollectorResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
-    protected static ?string $modelLabel = 'collector';
-
-    protected static ?string $navigationLabel = 'Collectors';
-
     protected static ?string $recordTitleAttribute = 'name';
+
+    public static function getModelLabel(): string
+    {
+        return __('collector');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('collectors');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Collectors');
+    }
 
     public static function form(Schema $schema): Schema
     {

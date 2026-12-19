@@ -29,15 +29,23 @@ class ActivityLogsTable
         'restored' => 'Restored', 'password_viewed' => 'Password viewed', 'login' => 'Logged in',
     ];
 
+    /**
+     * @return array<string, string>
+     */
+    public static function events(): array
+    {
+        return array_map(fn (string $label) => __($label), self::EVENTS);
+    }
+
     public static function configure(Table $table, bool $forOneRecord = false): Table
     {
         return $table
             ->defaultSort('id', 'desc')
             ->striped()
             ->columns(array_values(array_filter([
-                TextColumn::make('created_at')->label('When')->dateTime('d M Y, h:i A')->sortable()
+                TextColumn::make('created_at')->label(__('When'))->dateTime('d M Y, h:i A')->sortable()
                     ->description(fn (ActivityLog $log) => $log->created_at->diffForHumans()),
-                TextColumn::make('causer_name')->label('Who')->badge()
+                TextColumn::make('causer_name')->label(__('Who'))->badge()
                     ->state(fn (ActivityLog $log) => $log->causerDisplay())
                     ->color(fn (ActivityLog $log) => match ($log->causerKind()) {
                         ActivityLog::CAUSER_ADMIN => 'primary',
@@ -45,8 +53,8 @@ class ActivityLogsTable
                         default => 'gray',
                     })
                     ->searchable(),
-                TextColumn::make('event')->label('Action')->badge()
-                    ->formatStateUsing(fn (string $state) => self::EVENTS[$state] ?? $state)
+                TextColumn::make('event')->label(__('Action'))->badge()
+                    ->formatStateUsing(fn (string $state) => self::events()[$state] ?? $state)
                     ->color(fn (string $state) => match ($state) {
                         'created', 'restored' => 'success',
                         'updated' => 'info',
@@ -54,19 +62,20 @@ class ActivityLogsTable
                         'password_viewed' => 'warning',
                         default => 'gray',
                     }),
-                TextColumn::make('description')->label('What happened')->wrap()
+                TextColumn::make('description')->label(__('What happened'))->wrap()
+                    ->formatStateUsing(fn (ActivityLog $record) => $record->displayDescription())
                     ->description(fn (ActivityLog $log) => $log->changedFieldsSummary()),
-                $forOneRecord ? null : TextColumn::make('subject_label')->label('Record')->searchable()
+                $forOneRecord ? null : TextColumn::make('subject_label')->label(__('Record'))->searchable()
                     ->description(fn (ActivityLog $log) => $log->subjectKind())
                     ->url(fn (ActivityLog $log) => self::subjectUrl($log)),
-                TextColumn::make('ip')->label('IP')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('ip')->label(__('IP'))->toggleable(isToggledHiddenByDefault: true),
             ])))
             ->filters($forOneRecord ? [] : [
-                SelectFilter::make('who')->label('Changed by')
-                    ->options([
-                        ActivityLog::CAUSER_ADMIN => 'Admins',
-                        ActivityLog::CAUSER_STUDENT => 'Students (self)',
-                        ActivityLog::CAUSER_SYSTEM => 'System / bKash',
+                SelectFilter::make('who')->label(__('Changed by'))
+                    ->options(fn () => [
+                        ActivityLog::CAUSER_ADMIN => __('Admins'),
+                        ActivityLog::CAUSER_STUDENT => __('Students (self)'),
+                        ActivityLog::CAUSER_SYSTEM => __('System / bKash'),
                     ])
                     ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
                         ActivityLog::CAUSER_ADMIN => $query->where('causer_type', (new User)->getMorphClass()),
@@ -74,22 +83,22 @@ class ActivityLogsTable
                         ActivityLog::CAUSER_SYSTEM => $query->whereNull('causer_type'),
                         default => $query,
                     }),
-                SelectFilter::make('admin')->label('Admin')
+                SelectFilter::make('admin')->label(__('Admin'))
                     ->options(fn () => User::orderBy('name')->pluck('name', 'id')->all())
                     ->query(fn (Builder $query, array $data) => $query->when($data['value'] ?? null, fn (Builder $q, $id) => $q
                         ->where('causer_type', (new User)->getMorphClass())->where('causer_id', $id))),
-                SelectFilter::make('subject_type')->label('Record type')
-                    ->options([
-                        (new Registration)->getMorphClass() => 'Registration',
-                        (new Payment)->getMorphClass() => 'Payment',
-                        (new Collector)->getMorphClass() => 'Collector',
-                        (new User)->getMorphClass() => 'Admin user',
+                SelectFilter::make('subject_type')->label(__('Record type'))
+                    ->options(fn () => [
+                        (new Registration)->getMorphClass() => __('Registration'),
+                        (new Payment)->getMorphClass() => __('Payment'),
+                        (new Collector)->getMorphClass() => __('Collector'),
+                        (new User)->getMorphClass() => __('Admin user'),
                     ]),
-                SelectFilter::make('event')->label('Action')->options(self::EVENTS)->multiple(),
-                Filter::make('created_at')->label('Date')
+                SelectFilter::make('event')->label(__('Action'))->options(fn () => self::events())->multiple(),
+                Filter::make('created_at')->label(__('Date'))
                     ->schema([
-                        DatePicker::make('from')->label('From'),
-                        DatePicker::make('until')->label('Until'),
+                        DatePicker::make('from')->label(__('From')),
+                        DatePicker::make('until')->label(__('Until')),
                     ])
                     ->query(fn (Builder $query, array $data) => $query
                         ->when($data['from'] ?? null, fn (Builder $q, $d) => $q->whereDate('created_at', '>=', $d))
@@ -99,15 +108,15 @@ class ActivityLogsTable
             ->recordAction('details')
             ->recordActions([
                 Action::make('details')
-                    ->label('Details')
+                    ->label(__('Details'))
                     ->icon(Heroicon::OutlinedEye)
                     ->color('gray')
-                    ->modalHeading(fn (ActivityLog $record) => $record->description)
+                    ->modalHeading(fn (ActivityLog $record) => $record->displayDescription())
                     ->modalContent(fn (ActivityLog $record) => view('filament.activity-changes', ['log' => $record]))
                     ->modalSubmitAction(false)
-                    ->modalCancelActionLabel('Close'),
+                    ->modalCancelActionLabel(__('Close')),
             ])
-            ->emptyStateHeading('No activity yet');
+            ->emptyStateHeading(__('No activity yet'));
     }
 
     public static function subjectUrl(ActivityLog $log): ?string

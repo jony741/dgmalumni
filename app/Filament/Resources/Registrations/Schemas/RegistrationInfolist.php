@@ -17,37 +17,37 @@ class RegistrationInfolist
         return $schema
             ->columns(3)
             ->components([
-                Section::make('Person')
+                Section::make(__('Person'))
                     ->columnSpan(2)
                     ->columns(2)
                     ->schema([
-                        TextEntry::make('name')->label('Full name')->weight('bold')->size('lg'),
-                        TextEntry::make('father_name')->label("Father's name")->placeholder('—'),
-                        TextEntry::make('phone')->label('Mobile')->copyable()->placeholder('—'),
-                        TextEntry::make('whatsapp')->label('WhatsApp')->copyable()->placeholder('—'),
-                        TextEntry::make('class_batch')->label('Class / batch')
+                        TextEntry::make('name')->label(__('Full name'))->weight('bold')->size('lg'),
+                        TextEntry::make('father_name')->label(__("Father's name"))->placeholder('—'),
+                        TextEntry::make('phone')->label(__('Mobile'))->copyable()->placeholder('—'),
+                        TextEntry::make('whatsapp')->label(__('WhatsApp'))->copyable()->placeholder('—'),
+                        TextEntry::make('class_batch')->label(__('Class / batch'))
                             ->state(fn (Registration $r) => "{$r->last_class} — {$r->batch}"),
-                        TextEntry::make('profession')->label('Profession')->placeholder('—'),
-                        TextEntry::make('location')->label('Location')->placeholder('—'),
-                        TextEntry::make('address')->label('Address')->placeholder('—'),
-                        IconEntry::make('show_phone_to_batch')->label('Phone visible to batch')->boolean(),
-                        TextEntry::make('notes')->label('Admin notes')->placeholder('—')->columnSpanFull(),
+                        TextEntry::make('profession')->label(__('Profession'))->placeholder('—'),
+                        TextEntry::make('location')->label(__('Location'))->placeholder('—'),
+                        TextEntry::make('address')->label(__('Address'))->placeholder('—'),
+                        IconEntry::make('show_phone_to_batch')->label(__('Phone visible to batch'))->boolean(),
+                        TextEntry::make('notes')->label(__('Admin notes'))->placeholder('—')->columnSpanFull(),
                     ]),
                 Grid::make(1)
                     ->columnSpan(1)
                     ->schema([
-                        Section::make('Registration')
+                        Section::make(__('Registration'))
                             ->schema([
                                 ImageEntry::make('photo_path')->label('')->disk('public')->circular()->imageHeight(96)->hidden(fn (Registration $r) => ! $r->photo_path),
-                                TextEntry::make('reg_no')->label('Registration no.')->copyable()->weight('bold'),
-                                TextEntry::make('payment_status')->label('Fee')->badge(),
-                                TextEntry::make('source')->label('Source')->badge(),
-                                TextEntry::make('registered_at')->label('Registered on')->date('d M Y'),
-                                TextEntry::make('paid_at')->label('Paid on')->dateTime('d M Y, h:i A')->placeholder('—'),
-                                TextEntry::make('form_no')->label('Paper form no.')->placeholder('—'),
-                                TextEntry::make('collector.name')->label('Collected by')->placeholder('—'),
-                                TextEntry::make('enteredBy.name')->label('Entered by (admin)')->placeholder('— (online)'),
-                                TextEntry::make('last_login_at')->label('Last login')->since()->placeholder('Never'),
+                                TextEntry::make('reg_no')->label(__('Registration no.'))->copyable()->weight('bold'),
+                                TextEntry::make('payment_status')->label(__('Fee'))->badge(),
+                                TextEntry::make('source')->label(__('Source'))->badge(),
+                                TextEntry::make('registered_at')->label(__('Registered on'))->date('d M Y'),
+                                TextEntry::make('paid_at')->label(__('Paid on'))->dateTime('d M Y, h:i A')->placeholder('—'),
+                                TextEntry::make('form_no')->label(__('Paper form no.'))->placeholder('—'),
+                                TextEntry::make('collector.name')->label(__('Collected by'))->placeholder('—'),
+                                TextEntry::make('enteredBy.name')->label(__('Entered by (admin)'))->placeholder(__('— (online)')),
+                                TextEntry::make('last_login_at')->label(__('Last login'))->since()->placeholder(__('Never')),
                             ]),
                     ]),
             ]);
