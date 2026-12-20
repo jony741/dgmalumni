@@ -490,7 +490,7 @@ label.pp-btn{display:inline-flex;margin:0;min-height:44px;padding:0 22px;font-si
 }
 
 /* founder roles */
-.roles{list-style:none;margin:48px auto 0;max-width:560px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.roles{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .roles li{display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(6,31,24,.55)}
 .roles svg{width:38px;height:38px;flex:none;padding:8px;border-radius:12px;background:rgba(217,173,85,.14);color:var(--gold2)}
 .roles span{line-height:1.45;font-size:15px}

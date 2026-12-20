@@ -106,6 +106,11 @@
         <span class="sheen" aria-hidden="true"></span>
         <div class="plaque">আলহাজ্ব এম. এ. কাশেম</div>
       </div>
+    </div>
+    <div class="reveal d1">
+      <div class="kicker">আমাদের প্রতিষ্ঠাতা</div>
+      <h2>একজন স্বপ্নদ্রষ্টার <span class="gold-text">আলোকিত উত্তরাধিকার</span></h2>
+      <p class="lead" style="margin-top:18px">১৯৭৩ সালে সম্মানিত প্রতিষ্ঠাতা আলহাজ্ব এম. এ. কাশেম সাহেবের হাতে যে প্রদীপ জ্বলেছিল, পঞ্চাশ বছর ধরে তা এলাকার হাজারো শিক্ষার্থীর জীবনে জ্ঞান, আদব ও ঈমানের আলো ছড়িয়েছে। আজ সেই প্রতিষ্ঠানের শিক্ষার্থীরা দেশে-বিদেশে ব্যবসা, চাকরি ও নানা পেশায় সফলভাবে প্রতিষ্ঠিত।</p>
       <ul class="roles" data-stagger>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg><span><b>সদস্য ও সাবেক চেয়ারম্যান, বোর্ড অব ট্রাস্টিজ</b><a href="https://www.northsouth.edu/about/bot/" target="_blank" rel="noopener">নর্থ সাউথ ইউনিভার্সিটি ↗</a></span></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg><span><b>প্রতিষ্ঠাতা আজীবন সদস্য</b>এনএসইউ ট্রাস্ট (নর্থ সাউথ ইউনিভার্সিটি)</span></li>
@@ -114,16 +119,13 @@
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12l4-4 4 2 3-2 7 5-6 5-4-3-3 2-5-5z"/><path d="M11 10l3 3"/></svg><span><b>সাবেক সভাপতি</b>ফেডারেশন অব বাংলাদেশ চেম্বার্স অব কমার্স অ্যান্ড ইন্ডাস্ট্রি (এফবিসিসিআই)</span></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l9 5H3z"/><path d="M5 10v7M9.5 10v7M14.5 10v7M19 10v7M3 20h18"/></svg><span><b>সাবেক চেয়ারম্যান</b>অ্যাসোসিয়েশন অব প্রাইভেট ইউনিভার্সিটিজ অব বাংলাদেশ (এপিইউবি)</span></li>
       </ul>
-    </div>
-    <div class="reveal d1">
-      <div class="kicker">আমাদের প্রতিষ্ঠাতা</div>
-      <h2>একজন স্বপ্নদ্রষ্টার <span class="gold-text">আলোকিত উত্তরাধিকার</span></h2>
-      <p class="lead" style="margin-top:18px">১৯৭৩ সালে সম্মানিত প্রতিষ্ঠাতা আলহাজ্ব এম. এ. কাশেম সাহেবের হাতে যে প্রদীপ জ্বলেছিল, পঞ্চাশ বছর ধরে তা এলাকার হাজারো শিক্ষার্থীর জীবনে জ্ঞান, আদব ও ঈমানের আলো ছড়িয়েছে। আজ সেই প্রতিষ্ঠানের শিক্ষার্থীরা দেশে-বিদেশে ব্যবসা, চাকরি ও নানা পেশায় সফলভাবে প্রতিষ্ঠিত।</p>
+      {{-- Hidden on request: photos with the President are not to be published.
       <div class="pair">
         <figure class="full"><img src="{{ asset('assets/images/real/founder-president-3.jpg') }}" alt="মহামান্য রাষ্ট্রপতির সাথে প্রতিষ্ঠাতা" loading="lazy"><figcaption>মহামান্য রাষ্ট্রপতির সাথে সৌজন্য সাক্ষাৎ</figcaption></figure>
         <figure><img src="{{ asset('assets/images/real/founder-president-1.jpg') }}" alt="রাষ্ট্রপতির সাথে প্রতিষ্ঠাতা" loading="lazy"><figcaption>মহামান্য রাষ্ট্রপতির সাথে প্রতিষ্ঠাতা</figcaption></figure>
         <figure><img src="{{ asset('assets/images/real/founder-president-2.jpg') }}" alt="বঙ্গভবনে প্রতিষ্ঠাতা" loading="lazy"><figcaption>বঙ্গভবনে সৌজন্য সাক্ষাৎ</figcaption></figure>
       </div>
+      --}}
     </div>
   </div>
 </section>
