@@ -23,11 +23,17 @@ class RegistrationInfolist
                     ->schema([
                         TextEntry::make('name')->label(__('Full name'))->weight('bold')->size('lg'),
                         TextEntry::make('father_name')->label(__("Father's name"))->placeholder('—'),
+                        TextEntry::make('mother_name')->label(__("Mother's name"))->placeholder('—'),
+                        TextEntry::make('gender')->label(__('Gender'))->placeholder('—')
+                            ->formatStateUsing(fn (?string $state) => Registration::genderOptions()[$state] ?? $state),
+                        TextEntry::make('blood_group')->label(__('Blood group'))->placeholder('—'),
                         TextEntry::make('phone')->label(__('Mobile'))->copyable()->placeholder('—'),
                         TextEntry::make('whatsapp')->label(__('WhatsApp'))->copyable()->placeholder('—'),
                         TextEntry::make('class_batch')->label(__('Class / batch'))
                             ->state(fn (Registration $r) => "{$r->last_class} — {$r->batch}"),
                         TextEntry::make('profession')->label(__('Profession'))->placeholder('—'),
+                        TextEntry::make('organization_name')->label(__('Organization name'))->placeholder('—'),
+                        TextEntry::make('organization_address')->label(__('Organization address'))->placeholder('—'),
                         TextEntry::make('location')->label(__('Location'))->placeholder('—'),
                         TextEntry::make('address')->label(__('Address'))->placeholder('—'),
                         IconEntry::make('show_phone_to_batch')->label(__('Phone visible to batch'))->boolean(),

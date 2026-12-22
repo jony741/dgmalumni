@@ -149,7 +149,9 @@ class ActivityLog extends Model
 
     /** Readable names for database columns. */
     public const FIELD_LABELS = [
-        'reg_no' => 'Reg. no.', 'name' => 'Name', 'father_name' => "Father's name", 'address' => 'Address',
+        'reg_no' => 'Reg. no.', 'name' => 'Name', 'father_name' => "Father's name", 'mother_name' => "Mother's name",
+        'gender' => 'Gender', 'blood_group' => 'Blood group', 'organization_name' => 'Organization name',
+        'organization_address' => 'Organization address', 'address' => 'Address',
         'last_class' => 'Class', 'batch' => 'Batch', 'phone' => 'Mobile', 'whatsapp' => 'WhatsApp',
         'profession' => 'Profession', 'location' => 'Location', 'photo_path' => 'Photo', 'memory' => 'Memory / message',
         'volunteer' => 'Wants to volunteer', 'source' => 'Source', 'form_no' => 'Form no.', 'collector_id' => 'Collected by',
@@ -178,6 +180,7 @@ class ActivityLog extends Model
             $field === 'collector_id' => Collector::find($value)?->name ?? '#'.$value,
             in_array($field, ['entered_by_id', 'recorded_by_id'], true) => User::find($value)?->name ?? '#'.$value,
             $field === 'method' => PaymentMethod::tryFrom((string) $value)?->getLabel() ?? (string) $value,
+            $field === 'gender' => Registration::genderOptions()[$value] ?? (string) $value,
             $field === 'amount' => '৳'.number_format((float) $value),
             $value === '(hidden)' => __('(hidden)'),
             default => (string) $value,

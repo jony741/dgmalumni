@@ -6,6 +6,7 @@ use App\Models\Registration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -63,6 +64,27 @@ class RegistrationTest extends TestCase
         $this->assertSame('01712345678', $registration->phone);
     }
 
+    public function test_optional_personal_and_organization_details_are_saved_or_left_empty(): void
+    {
+        $details = [
+            'mother_name' => 'আমেনা বেগম',
+            'gender' => 'female',
+            'blood_group' => 'O+',
+            'organization_name' => 'সোনালী ব্যাংক',
+            'organization_address' => 'ফেনী',
+        ];
+
+        $this->post('/register', $this->validData($details))->assertSessionHasNoErrors();
+        $this->assertSame($details, Registration::sole()->only(array_keys($details)));
+
+        $blank = array_fill_keys(array_keys($details), '');
+        $this->post('/register', $this->validData(['phone' => '01712345678', ...$blank]))->assertSessionHasNoErrors();
+        $this->assertSame(array_fill_keys(array_keys($details), null), Registration::where('phone', '01712345678')->sole()->only(array_keys($details)));
+
+        $this->post('/register', $this->validData(['phone' => '01612345678', 'gender' => 'x', 'blood_group' => 'Z+']))
+            ->assertSessionHasErrors(['gender', 'blood_group']);
+    }
+
     public function test_required_fields_are_validated(): void
     {
         $this->from('/register')->post('/register', [])
@@ -70,6 +92,39 @@ class RegistrationTest extends TestCase
             ->assertSessionHasErrors(['name', 'last_class', 'batch', 'phone']);
 
         $this->assertDatabaseCount('registrations', 0);
+    }
+
+    #[DataProvider('batchYears')]
+    public function test_batch_must_be_a_year_from_1980_to_2026_in_bangla_or_english(string $typed, ?string $saved): void
+    {
+        $response = $this->post('/register', $this->validData(['batch' => $typed]));
+
+        if ($saved === null) {
+            $response->assertSessionHasErrors(['batch' => '১৯৮০ থেকে ২০২৬ সালের মধ্যে লিখুন (যেমন: ২০০৫)']);
+            $this->assertDatabaseCount('registrations', 0);
+        } else {
+            $response->assertSessionHasNoErrors();
+            $this->assertSame($saved, Registration::sole()->batch);
+        }
+    }
+
+    /**
+     * @return array<string, array{string, ?string}>
+     */
+    public static function batchYears(): array
+    {
+        return [
+            'first year' => ['1980', '1980'],
+            'last year' => ['2026', '2026'],
+            'first year in Bangla' => ['১৯৮০', '1980'],
+            'last year in Bangla' => ['২০২৬', '2026'],
+            'too early' => ['1979', null],
+            'too late' => ['২০২৭', null],
+            'text' => ['দাখিল', null],
+            'text with a year' => ['Dakhil 2005', null],
+            'sign' => ['+2005', null],
+            'short year' => ['05', null],
+        ];
     }
 
     public function test_invalid_phone_and_options_are_rejected(): void

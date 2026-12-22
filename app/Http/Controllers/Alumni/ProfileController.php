@@ -17,7 +17,10 @@ class ProfileController extends Controller
      * Fields an alumnus may change about themselves. Phone (login), class, batch
      * and payment are deliberately absent: only admins change those.
      */
-    private const EDITABLE = ['name', 'father_name', 'address', 'profession', 'location', 'whatsapp', 'show_phone_to_batch'];
+    private const EDITABLE = [
+        'name', 'father_name', 'mother_name', 'gender', 'blood_group', 'address',
+        'profession', 'organization_name', 'organization_address', 'location', 'whatsapp', 'show_phone_to_batch',
+    ];
 
     public function edit(Request $request): View
     {
@@ -39,8 +42,13 @@ class ProfileController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'father_name' => ['nullable', 'string', 'max:255'],
+            'mother_name' => ['nullable', 'string', 'max:255'],
+            'gender' => ['nullable', Rule::in(array_keys(Registration::GENDERS))],
+            'blood_group' => ['nullable', Rule::in(Registration::BLOOD_GROUPS)],
             'address' => ['nullable', 'string', 'max:255'],
             'profession' => ['nullable', 'string', 'max:255'],
+            'organization_name' => ['nullable', 'string', 'max:255'],
+            'organization_address' => ['nullable', 'string', 'max:255'],
             'location' => ['nullable', Rule::in(Registration::LOCATIONS)],
             'whatsapp' => ['nullable', 'string', 'max:20'],
             'show_phone_to_batch' => ['boolean'],
@@ -48,6 +56,8 @@ class ProfileController extends Controller
         ], [
             'name.required' => 'নাম লিখুন',
             'location.in' => 'একটি বাছাই করুন',
+            'gender.in' => 'একটি বাছাই করুন',
+            'blood_group.in' => 'একটি বাছাই করুন',
             ...Photo::messages(),
             '*.max' => 'লেখা অনেক বড় হয়ে গেছে',
         ]);
