@@ -53,7 +53,7 @@ class PhotoTest extends TestCase
 
     public function test_register_and_profile_pages_show_the_photo_picker(): void
     {
-        $this->get('/register')->assertOk()->assertSee('data-photo-pick', false)->assertSee('সর্বোচ্চ ৪ MB');
+        $this->get('/register')->assertOk()->assertSee('data-photo-pick', false)->assertSee('data-shrink-px="1200"', false)->assertSee('বড় ছবি নিজে থেকেই ছোট হয়ে যাবে');
 
         Storage::fake('public');
         $me = Registration::factory()->create(['phone' => '01811111111', 'photo_path' => 'registrations/old.jpg']);

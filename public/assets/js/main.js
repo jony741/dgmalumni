@@ -308,35 +308,68 @@
     form.addEventListener("input", e => e.target.closest(".f")?.classList.remove("invalid"));
   }
 
-  // photo picker: preview the chosen photo at once and check type / size / dimensions before upload
+  // photo picker: preview the chosen photo at once, check it, and shrink big phone photos before upload
+  const MAX_ORIGINAL = 30 * 1048576, KEEP_AS_IS = 500 * 1024; // bigger could crash a phone's browser; smaller is not worth re-encoding
+  // The server crops to a small square anyway, so the shorter side only needs targetPx pixels.
+  // Drawing also turns the photo upright (phone rotation flag) and drops location data.
+  const shrinkPhoto = (image, targetPx) => new Promise((resolve, reject) => {
+    const w = image.naturalWidth, h = image.naturalHeight, scale = Math.min(1, targetPx / Math.min(w, h));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height); // transparent PNG → white
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("toBlob failed")), "image/jpeg", .88);
+  });
   document.querySelectorAll("[data-photo-pick]").forEach(box => {
     const input = box.querySelector(".pp-input"), img = box.querySelector("[data-pp-img]"),
       empty = box.querySelector("[data-pp-empty]"), name = box.querySelector("[data-pp-name]"),
       clear = box.querySelector("[data-pp-clear]"), btn = box.querySelector("[data-pp-btn]"),
-      field = box.closest(".f"), err = field.querySelector("[data-pp-err]");
-    const maxBytes = +box.dataset.maxBytes, minPx = +box.dataset.minPx, original = img.dataset.original;
-    let url = null;
+      field = box.closest(".f"), err = field.querySelector("[data-pp-err]"), submit = box.closest("form").querySelector("[type=submit]");
+    const maxBytes = +box.dataset.maxBytes, minPx = +box.dataset.minPx, shrinkPx = +box.dataset.shrinkPx, original = img.dataset.original;
+    let url = null, pick = 0; // pick: ignores a slow photo once another one is chosen
+    const busy = on => { submit.disabled = on; }; // never send the big original while it is being shrunk
     const show = src => { img.hidden = !src; empty.hidden = !!src; if (src) img.src = src; btn.textContent = src ? btn.dataset.change : btn.dataset.choose; };
+    const reset = () => { pick++; busy(false); if (url) URL.revokeObjectURL(url); url = null; show(original); name.hidden = true; clear.hidden = true; };
     const fail = msg => { input.value = ""; reset(); err.textContent = msg; field.classList.add("invalid"); };
-    const reset = () => { if (url) URL.revokeObjectURL(url); url = null; show(original); name.hidden = true; clear.hidden = true; };
     const mb = b => bn((b / 1048576).toFixed(1)) + " MB";
     clear.addEventListener("click", () => { input.value = ""; reset(); field.classList.remove("invalid"); });
     input.addEventListener("change", () => {
       const file = input.files[0];
       field.classList.remove("invalid");
-      if (!file) return reset();
+      reset();
+      if (!file) return;
       if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return fail("শুধু ছবি (JPG, PNG, WEBP) আপলোড করুন");
-      if (file.size > maxBytes) return fail("ছবির আকার " + mb(file.size) + " — ৪ MB-এর কম হতে হবে");
-      if (url) URL.revokeObjectURL(url);
+      if (file.size > MAX_ORIGINAL) return fail("ছবির আকার " + mb(file.size) + " — ৩০ MB-এর কম হতে হবে");
+      const current = pick;
       url = URL.createObjectURL(file);
+      busy(true);
+      name.textContent = "ছবি প্রস্তুত হচ্ছে…"; name.hidden = false;
       const probe = new Image();
-      probe.onload = () => {
+      probe.onload = async () => {
+        if (current !== pick) return;
         if (probe.naturalWidth < minPx || probe.naturalHeight < minPx) return fail("ছবিটি খুব ছোট — কমপক্ষে ৩০০×৩০০ পিক্সেলের স্পষ্ট ছবি দিন");
+        let size = file.size;
+        if (file.size > KEEP_AS_IS) {
+          try {
+            const blob = await shrinkPhoto(probe, shrinkPx);
+            if (current !== pick) return;
+            if (blob.size < file.size) {
+              const files = new DataTransfer();
+              files.items.add(new File([blob], file.name.replace(/\.[^.]*$/, "") + ".jpg", { type: "image/jpeg" }));
+              input.files = files.files;
+              size = blob.size;
+            }
+          } catch { if (current !== pick) return; } // old browser: send the original if it is within the limit
+        }
+        if (size > maxBytes) return fail("ছবির আকার " + mb(size) + " — ৪ MB-এর কম হতে হবে");
         show(url);
-        name.textContent = "✓ " + file.name + " (" + mb(file.size) + ")";
-        name.hidden = false; clear.hidden = false;
+        name.textContent = "✓ " + file.name + " (" + mb(size) + ")";
+        clear.hidden = false;
+        busy(false);
       };
-      probe.onerror = () => fail("ছবিটি খোলা যাচ্ছে না, অন্য একটি ছবি দিন");
+      probe.onerror = () => { if (current === pick) fail("ছবিটি খোলা যাচ্ছে না, অন্য একটি ছবি দিন"); };
       probe.src = url;
     });
   });
