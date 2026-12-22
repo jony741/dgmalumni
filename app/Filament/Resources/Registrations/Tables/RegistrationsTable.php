@@ -58,6 +58,11 @@ class RegistrationsTable
                     ->description(fn (Registration $r) => $r->father_name ? __('Father: :name', ['name' => $r->father_name]) : null)
                     ->summarize(Count::make()->label(__('Registrations'))),
                 TextColumn::make('father_name')->label(__("Father's name"))->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('mother_name')->label(__("Mother's name"))->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('gender')->label(__('Gender'))->placeholder('—')
+                    ->formatStateUsing(fn (?string $state) => Registration::genderOptions()[$state] ?? $state)
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('blood_group')->label(__('Blood group'))->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('phone')->label(__('Mobile'))->searchable()->copyable()->placeholder('—'),
                 TextColumn::make('last_class')->label(__('Class'))->sortable(),
                 TextColumn::make('batch')->label(__('Batch'))->sortable(),
@@ -74,6 +79,8 @@ class RegistrationsTable
                 TextColumn::make('registered_at')->label(__('Registered'))->date('d M Y')->sortable(),
                 TextColumn::make('form_no')->label(__('Form no.'))->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('profession')->label(__('Profession'))->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('organization_name')->label(__('Organization name'))->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('organization_address')->label(__('Organization address'))->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('location')->label(__('Location'))->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
@@ -91,6 +98,9 @@ class RegistrationsTable
                     )),
                 SelectFilter::make('location')->label(__('Location'))
                     ->options(array_combine(Registration::LOCATIONS, Registration::LOCATIONS)),
+                SelectFilter::make('gender')->label(__('Gender'))->options(fn () => Registration::genderOptions()),
+                SelectFilter::make('blood_group')->label(__('Blood group'))->multiple()
+                    ->options(array_combine(Registration::BLOOD_GROUPS, Registration::BLOOD_GROUPS)),
                 Filter::make('registered_at')->label(__('Registration date'))
                     ->schema([
                         DatePicker::make('from')->label(__('Registered from')),

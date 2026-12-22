@@ -291,12 +291,22 @@
   // registration form: quick client-side check, then Laravel validates and saves
   const form = $("#regForm");
   if (form) {
+    const ascii = v => v.replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d));
+    // batch year: only digits (Bangla or English) can be typed or pasted, at most four
+    const year = form.querySelector("[data-year-min]");
+    const digitsOnly = e => {
+      if (e.isComposing) return; // phone keyboards: wait until the word is finished
+      const clean = year.value.replace(/[^0-9০-৯]/g, "").slice(0, 4);
+      if (clean !== year.value) year.value = clean;
+    };
+    ["input", "compositionend", "change"].forEach(type => year.addEventListener(type, digitsOnly));
     form.addEventListener("submit", e => {
       let ok = true;
       form.querySelectorAll("[required]").forEach(inp => {
         const box = inp.closest(".f");
         let bad = !inp.value.trim();
-        if (inp.type === "tel" && inp.value && !/^(\+?88)?0?1[3-9]\d{8}$/.test(inp.value.replace(/[\s-]/g, "").replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)))) bad = true;
+        if (inp.type === "tel" && inp.value && !/^(\+?88)?0?1[3-9]\d{8}$/.test(ascii(inp.value.replace(/[\s-]/g, "")))) bad = true;
+        if (inp === year && !(/^\d{4}$/.test(ascii(inp.value)) && +ascii(inp.value) >= +inp.dataset.yearMin && +ascii(inp.value) <= +inp.dataset.yearMax)) bad = true;
         box && box.classList.toggle("invalid", bad);
         if (bad) ok = false;
       });

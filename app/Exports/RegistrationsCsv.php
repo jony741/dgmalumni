@@ -16,6 +16,8 @@ class RegistrationsCsv
         'Reg No', 'Name', "Father's name", 'Mobile', 'WhatsApp', 'Class', 'Batch', 'Profession',
         'Location', 'Address', 'Source', 'Fee', 'Method', 'Amount', 'TrxID / Receipt',
         'Collected by', 'Registered', 'Paid at', 'Form no', 'Notes',
+        // Added later: kept at the end so existing spreadsheets keep their column positions.
+        "Mother's name", 'Gender', 'Blood group', 'Organization name', 'Organization address',
     ];
 
     /**
@@ -72,6 +74,11 @@ class RegistrationsCsv
             $r->paid_at?->format('Y-m-d H:i'),
             $r->form_no,
             $r->notes,
+            $r->mother_name,
+            Registration::genderOptions()[$r->gender] ?? $r->gender,
+            $r->blood_group,
+            $r->organization_name,
+            $r->organization_address,
         ];
     }
 }

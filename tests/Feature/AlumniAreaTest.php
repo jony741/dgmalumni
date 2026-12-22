@@ -115,6 +115,29 @@ class AlumniAreaTest extends TestCase
             ->assertDontSee('Other Batch');
     }
 
+    public function test_profile_can_add_the_new_optional_details_to_an_old_registration(): void
+    {
+        $me = $this->member(['phone' => '01811111111']);
+        $this->loginAs($me);
+        $this->assertNull($me->fresh()->blood_group);
+
+        $this->get('/me/profile')->assertOk()->assertSee('মাতার নাম')->assertSee('মহিলা')->assertSee('রক্তের গ্রুপ');
+
+        $details = [
+            'mother_name' => 'আমেনা বেগম',
+            'gender' => 'female',
+            'blood_group' => 'O+',
+            'organization_name' => 'সোনালী ব্যাংক',
+            'organization_address' => 'ফেনী',
+        ];
+        $this->put('/me/profile', ['name' => $me->name, ...$details])->assertSessionHasNoErrors();
+        $this->assertSame($details, $me->fresh()->only(array_keys($details)));
+
+        // A page opened before the update does not send the new fields: nothing is wiped.
+        $this->put('/me/profile', ['name' => 'Renamed'])->assertSessionHasNoErrors();
+        $this->assertSame($details, $me->fresh()->only(array_keys($details)));
+    }
+
     public function test_profile_update_changes_only_allowed_fields_of_self(): void
     {
         $me = $this->member(['phone' => '01811111111', 'batch' => '2007', 'last_class' => 'দাখিল']);

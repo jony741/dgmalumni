@@ -40,6 +40,10 @@ class RegistrationForm
                     ->schema([
                         TextInput::make('name')->label(__('Full name'))->required()->maxLength(255)->autofocus(),
                         TextInput::make('father_name')->label(__("Father's name"))->maxLength(255),
+                        TextInput::make('mother_name')->label(__("Mother's name"))->maxLength(255),
+                        Select::make('gender')->label(__('Gender'))->options(fn () => Registration::genderOptions()),
+                        Select::make('blood_group')->label(__('Blood group'))
+                            ->options(array_combine(Registration::BLOOD_GROUPS, Registration::BLOOD_GROUPS)),
                         TextInput::make('address')->label(__('Village / address'))->maxLength(255),
                         self::phoneInput('phone', __('Mobile'))
                             ->unique(ignoreRecord: true)
@@ -47,6 +51,8 @@ class RegistrationForm
                             ->helperText(__('Needed for login and online payment.')),
                         self::phoneInput('whatsapp', __('WhatsApp'))->rule('max:20'),
                         TextInput::make('profession')->label(__('Profession'))->maxLength(255),
+                        TextInput::make('organization_name')->label(__('Organization name'))->maxLength(255),
+                        TextInput::make('organization_address')->label(__('Organization address'))->maxLength(255),
                         self::photoUpload()->columnSpanFull(),
                     ]),
 
@@ -57,7 +63,8 @@ class RegistrationForm
                             ->options(array_combine(Registration::CLASSES, Registration::CLASSES))
                             ->required(),
                         Select::make('batch')->label(__('Batch (pass year)'))
-                            ->options(Registration::batchYears())
+                            // An older entry may have a year outside today's range: keep it selectable so it can still be edited.
+                            ->options(fn (?Registration $record) => Registration::batchYears() + ($record?->batch ? [$record->batch => $record->batch] : []))
                             ->searchable()
                             ->required(),
                         Select::make('location')->label(__('Current location'))

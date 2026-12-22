@@ -10,6 +10,7 @@ use App\Exports\RegistrationsCsv;
 use App\Filament\Resources\Collectors\Pages\ListCollectors;
 use App\Filament\Resources\Payments\Pages\ListPayments;
 use App\Filament\Resources\Registrations\Pages\CreateRegistration;
+use App\Filament\Resources\Registrations\Pages\EditRegistration;
 use App\Filament\Resources\Registrations\Pages\ListRegistrations;
 use App\Filament\Resources\Registrations\Pages\ViewRegistration;
 use App\Filament\Resources\Registrations\RelationManagers\PaymentsRelationManager;
@@ -232,6 +233,46 @@ class AdminPanelTest extends TestCase
             ->assertSee('1 abandoned, not counted')   // online
             ->assertSee('2 paid · 1 unpaid')   // offline
             ->assertSee('৳1,500')->assertSee('bKash ৳500 · offline ৳1,000');
+    }
+
+    public function test_admin_can_edit_filter_and_export_the_optional_details(): void
+    {
+        $old = $this->paidOffline(['name' => 'Old Entry']);
+        $person = $this->paidOffline(['name' => 'New Entry']);
+
+        $this->get("/admin/registrations/{$old->id}")->assertOk();
+        $this->get("/admin/registrations/{$old->id}/edit")->assertOk();
+
+        $details = [
+            'mother_name' => 'আমেনা বেগম',
+            'gender' => 'female',
+            'blood_group' => 'O+',
+            'organization_name' => 'সোনালী ব্যাংক',
+            'organization_address' => 'ফেনী',
+        ];
+        Livewire::test(EditRegistration::class, ['record' => $person->id])
+            ->fillForm($details)->call('save')->assertHasNoFormErrors();
+        $this->assertSame($details, $person->fresh()->only(array_keys($details)));
+        $this->get("/admin/registrations/{$person->id}")->assertOk()->assertSee('আমেনা বেগম')->assertSee('সোনালী ব্যাংক');
+
+        Livewire::test(ListRegistrations::class)
+            ->filterTable('blood_group', ['O+'])->filterTable('gender', 'female')
+            ->assertCanSeeTableRecords([$person->fresh()])->assertCanNotSeeTableRecords([$old->fresh()]);
+
+        $this->assertSame(['আমেনা বেগম', __('Female'), 'O+', 'সোনালী ব্যাংক', 'ফেনী'], array_slice(RegistrationsCsv::row($person->fresh()), -5));
+        $this->assertSame([null, null, null, null, null], array_slice(RegistrationsCsv::row($old->fresh()), -5));
+    }
+
+    public function test_an_old_entry_with_a_batch_outside_the_range_can_still_be_edited(): void
+    {
+        $old = $this->paidOffline(['batch' => '1975']);
+
+        Livewire::test(EditRegistration::class, ['record' => $old->id])
+            ->fillForm(['name' => 'Fixed Name'])->call('save')->assertHasNoFormErrors();
+        $this->assertSame(['Fixed Name', '1975'], [$old->fresh()->name, $old->fresh()->batch]);
+
+        Livewire::test(EditRegistration::class, ['record' => $old->id])
+            ->fillForm(['batch' => '1979'])->call('save')->assertHasFormErrors(['batch']);
     }
 
     public function test_csv_export_has_bom_bangla_and_only_filtered_rows(): void

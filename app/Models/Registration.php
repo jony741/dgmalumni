@@ -22,8 +22,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
-    'name', 'father_name', 'address', 'last_class', 'batch', 'phone',
-    'whatsapp', 'profession', 'location', 'photo_path',
+    'name', 'father_name', 'mother_name', 'gender', 'blood_group', 'address', 'last_class', 'batch', 'phone',
+    'whatsapp', 'profession', 'organization_name', 'organization_address', 'location', 'photo_path',
     'source', 'form_no', 'collector_id', 'registered_at', 'notes', 'show_phone_to_batch',
 ])]
 #[Hidden(['password', 'password_encrypted', 'remember_token'])]
@@ -40,7 +40,14 @@ class Registration extends Model implements AuthenticatableContract
         'প্রবাসে',
     ];
 
-    public const FIRST_BATCH_YEAR = 1973;
+    /** Stored value => English label (translated where shown). */
+    public const GENDERS = ['male' => 'Male', 'female' => 'Female'];
+
+    public const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+    public const FIRST_BATCH_YEAR = 1980;
+
+    public const LAST_BATCH_YEAR = 2026;
 
     /**
      * @var array<string, mixed>
@@ -75,13 +82,23 @@ class Registration extends Model implements AuthenticatableContract
     }
 
     /**
+     * Gender choices in the current language, or in the given one (the public site is always Bangla).
+     *
+     * @return array<string, string>
+     */
+    public static function genderOptions(?string $locale = null): array
+    {
+        return array_map(fn (string $label): string => __($label, [], $locale), self::GENDERS);
+    }
+
+    /**
      * Batch years an alumnus can choose, newest first.
      *
      * @return array<int, int>
      */
     public static function batchYears(): array
     {
-        $years = range((int) now()->year + 1, self::FIRST_BATCH_YEAR);
+        $years = range(self::LAST_BATCH_YEAR, self::FIRST_BATCH_YEAR);
 
         return array_combine($years, $years);
     }

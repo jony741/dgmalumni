@@ -273,5 +273,12 @@
     "Abandoned: registered online but did not pay by bKash. Not counted in the registration list or the reports until paid.": "পরিত্যক্ত: অনলাইনে নিবন্ধন করেছেন কিন্তু বিকাশে ফি দেননি। ফি পরিশোধ না করা পর্যন্ত নিবন্ধন তালিকা বা রিপোর্টে গণনা হবে না।",
     "Online (paid by bKash)": "অনলাইন (বিকাশে পরিশোধিত)",
     ":count abandoned, not counted": ":count টি পরিত্যক্ত, গণনার বাইরে",
-    "View": "দেখুন"
+    "View": "দেখুন",
+    "Mother's name": "মাতার নাম",
+    "Gender": "লিঙ্গ",
+    "Male": "পুরুষ",
+    "Female": "মহিলা",
+    "Blood group": "রক্তের গ্রুপ",
+    "Organization name": "প্রতিষ্ঠানের নাম",
+    "Organization address": "প্রতিষ্ঠানের ঠিকানা"
 }

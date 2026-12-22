@@ -43,15 +43,20 @@ class StoreRegistrationRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'father_name' => ['nullable', 'string', 'max:255'],
+            'mother_name' => ['nullable', 'string', 'max:255'],
+            'gender' => ['nullable', Rule::in(array_keys(Registration::GENDERS))],
+            'blood_group' => ['nullable', Rule::in(Registration::BLOOD_GROUPS)],
             'address' => ['nullable', 'string', 'max:255'],
             'last_class' => ['required', Rule::in(Registration::CLASSES)],
-            'batch' => ['required', 'integer', 'between:'.Registration::FIRST_BATCH_YEAR.','.(now()->year + 1)],
+            'batch' => ['bail', 'required', 'regex:/^\d{4}$/', 'integer', 'between:'.Registration::FIRST_BATCH_YEAR.','.Registration::LAST_BATCH_YEAR],
             // An abandoned (unpaid online) registration with this number does not block: it is reused.
             'phone' => ['required', 'regex:/^01[3-9]\d{8}$/', Rule::unique('registrations', 'phone')->where(fn ($query) => $query
                 ->where(fn ($q) => $q->where('source', '!=', RegistrationSource::Online->value)
                     ->orWhere('payment_status', RegistrationPaymentStatus::Paid->value)))],
             'whatsapp' => ['nullable', 'string', 'max:20'],
             'profession' => ['nullable', 'string', 'max:255'],
+            'organization_name' => ['nullable', 'string', 'max:255'],
+            'organization_address' => ['nullable', 'string', 'max:255'],
             'location' => ['nullable', Rule::in(Registration::LOCATIONS)],
             'photo' => Photo::rules(),
         ];
@@ -67,12 +72,15 @@ class StoreRegistrationRequest extends FormRequest
             'last_class.required' => 'একটি বাছাই করুন',
             'last_class.in' => 'একটি বাছাই করুন',
             'batch.required' => 'সাল লিখুন',
-            'batch.integer' => 'সঠিক সাল লিখুন (যেমন: ২০০৫)',
-            'batch.between' => 'সঠিক সাল লিখুন (যেমন: ২০০৫)',
+            'batch.regex' => '১৯৮০ থেকে ২০২৬ সালের মধ্যে লিখুন (যেমন: ২০০৫)',
+            'batch.integer' => '১৯৮০ থেকে ২০২৬ সালের মধ্যে লিখুন (যেমন: ২০০৫)',
+            'batch.between' => '১৯৮০ থেকে ২০২৬ সালের মধ্যে লিখুন (যেমন: ২০০৫)',
             'phone.required' => 'সঠিক মোবাইল নম্বর দিন',
             'phone.regex' => 'সঠিক মোবাইল নম্বর দিন',
             'phone.unique' => 'এই মোবাইল নম্বর দিয়ে আগেই নিবন্ধন করা হয়েছে',
             'location.in' => 'একটি বাছাই করুন',
+            'gender.in' => 'একটি বাছাই করুন',
+            'blood_group.in' => 'একটি বাছাই করুন',
             ...Photo::messages(),
             '*.max' => 'লেখা অনেক বড় হয়ে গেছে',
         ];
