@@ -93,6 +93,22 @@ Every offline entry records the volunteer who collected it and the admin who typ
 so admins can read them back and resend them. Every admin reveal is logged. If an alumnus sets their own
 password, the readable copy is deleted and admins can only reset it. Keep `APP_KEY` secret.
 
+## Golden Jubilee photo frame (`/golden-jubilee/photo-frame`)
+
+Public page where anyone puts the jubilee frame on their profile photo. Everything runs in the
+visitor's browser: photos are never uploaded or stored. Files: `resources/views/photo-frame.blade.php`,
+`public/assets/js/photo-frame.js`, `public/assets/css/photo-frame.css`.
+
+**Replacing the frame with official artwork:** the current frame is a placeholder. Replace this one file,
+keeping the same name:
+
+`public/assets/images/frames/golden-jubilee-frame.png`
+
+- 1080 × 1080 px PNG, **transparent** where the photo should show. Keep it under about 800 KB.
+- Facebook crops profile photos to a circle, so keep all text and the logo inside a centred circle of 1080 px.
+- No code change is needed: the editor finds the transparent area by itself, and visitors get the new file at once.
+- `golden-jubilee-frame.svg` next to it is the editable source of the placeholder (not used by the website).
+
 ## bKash payment (registration fee)
 
 **Flow:** registration form → saved as `unpaid` → pay page (৳500 + bKash service charge,
