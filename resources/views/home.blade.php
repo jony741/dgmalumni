@@ -213,7 +213,7 @@
       <h2>এই আয়োজন <span class="gold-text">আমাদের নিজেদের</span></h2>
       <p>যেসব প্রাক্তন ভাই পরিকল্পনা, প্রস্তুতি ও বাস্তবায়নের কাজে সরাসরি সহযোগিতা করতে আগ্রহী ও সক্ষম, তাঁদেরকে আয়োজক টিমে যুক্ত হওয়ার আন্তরিক আমন্ত্রণ। এলাকায় থাকুন কিংবা একটু দূরে — সপ্তাহে কিছুটা সময় দিতে পারলেই আপনি এই টিমের অংশ।</p>
       <ul class="tasks" data-stagger><li>পরিকল্পনা ও সমন্বয় সভা</li><li>উপ-কমিটির দায়িত্ব</li><li>অনুষ্ঠানের দিন স্বেচ্ছাসেবা</li><li>ব্যাচের সহপাঠীদের যুক্ত করা</li><li>স্মরণিকার লেখা ও পুরোনো ছবি</li></ul>
-      <div class="cta"><a class="btn btn-gold" href="{{ route('register') }}">এখনই নিবন্ধন করুন →</a><a class="btn btn-ghost" href="#contact">যোগাযোগ করুন</a></div>
+      <div class="cta"><a class="btn btn-gold" href="{{ route('register') }}">এখনই নিবন্ধন করুন →</a><a class="btn btn-ghost" href="#contact">যোগাযোগ করুন</a><a class="btn btn-ghost" href="{{ route('photo-frame') }}">প্রোফাইল ছবিতে ফ্রেম দিন</a></div>
     </div>
   </div>
 </section>
@@ -234,7 +234,7 @@
 <footer>
   <div class="wrap foot">
     <div><h3>দারোগারহাট আবুল কাশেম ইসলামিয়া আলিম মাদ্রাসা</h3><p style="color:var(--muted)">প্রতিষ্ঠা ১৯৭৩ · ৫০ বছর পূর্তি সুবর্ণজয়ন্তী উদযাপন কমিটি ও প্রাক্তন ছাত্র পরিষদ</p></div>
-    <div><h3>লিংক</h3><a href="#founder">প্রতিষ্ঠাতা</a><a href="#gallery">গ্যালারি</a><a href="#program">যা থাকছে</a><a href="{{ route('register') }}">নিবন্ধন</a></div>
+    <div><h3>লিংক</h3><a href="#founder">প্রতিষ্ঠাতা</a><a href="#gallery">গ্যালারি</a><a href="#program">যা থাকছে</a><a href="{{ route('register') }}">নিবন্ধন</a><a href="{{ route('photo-frame') }}">প্রোফাইল ছবির ফ্রেম</a></div>
     <div><h3>হোয়াটসঅ্যাপ</h3><a href="https://wa.me/8801820193313">০১৮২০১৯৩৩১৩</a></div>
   </div>
   <div class="copy">© <span id="year"></span> সুবর্ণজয়ন্তী উদযাপন কমিটি
