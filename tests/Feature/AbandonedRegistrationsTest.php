@@ -74,6 +74,7 @@ class AbandonedRegistrationsTest extends TestCase
 
     public function test_delete_and_restore_but_not_while_a_bkash_payment_is_in_progress(): void
     {
+        $this->actingAs(User::factory()->superAdmin()->create(['is_active' => true, 'locale' => 'en']));
         $busy = Registration::factory()->create(['source' => 'online', 'name' => 'Paying Now']);
         Payment::factory()->for($busy)->create(['status' => PaymentStatus::Initiated]);
         Payment::factory()->for($this->abandoned)->create(['status' => PaymentStatus::Cancelled]);

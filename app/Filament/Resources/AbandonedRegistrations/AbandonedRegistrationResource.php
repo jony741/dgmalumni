@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Online registrations that were never paid. They are not counted anywhere else
- * (main list, dashboard, CSV, batch lists) until they pay; admins can remind or delete them.
+ * (main list, dashboard, CSV, batch lists) until they pay; admins can remind them, super admins can delete them.
  */
 class AbandonedRegistrationResource extends Resource
 {

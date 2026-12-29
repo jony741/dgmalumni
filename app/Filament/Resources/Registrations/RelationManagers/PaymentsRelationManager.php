@@ -48,6 +48,7 @@ class PaymentsRelationManager extends RelationManager
                     ->label(__('Undo'))
                     ->icon(Heroicon::OutlinedArrowUturnLeft)
                     ->color('danger')
+                    ->authorize('delete')
                     ->visible(fn (Payment $record) => $record->isOffline() && $record->isCompleted())
                     ->requiresConfirmation()
                     ->modalHeading(__('Undo this offline payment?'))

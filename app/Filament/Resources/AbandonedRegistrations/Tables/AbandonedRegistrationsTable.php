@@ -82,6 +82,7 @@ class AbandonedRegistrationsTable
                         ->label(__('Delete selected'))
                         ->icon(Heroicon::OutlinedTrash)
                         ->color('danger')
+                        ->authorize('deleteAny', Registration::class)
                         ->requiresConfirmation()
                         ->modalDescription(__('They go to the deleted list and can be restored. If someone registers again with the same mobile number, their entry is brought back.'))
                         ->action(function (Collection $records) {

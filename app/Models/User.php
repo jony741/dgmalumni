@@ -41,7 +41,8 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
-     * Super admins add and edit admin accounts; other admins only manage their own profile.
+     * Super admins add and edit admin accounts, delete and restore records, and export CSV;
+     * other admins view, add and edit records, and manage their own profile.
      */
     public function isSuperAdmin(): bool
     {
