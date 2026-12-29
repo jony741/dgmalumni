@@ -137,6 +137,7 @@ class RegistrationsTable
                     BulkAction::make('exportSelected')
                         ->label(__('Export selected (CSV)'))
                         ->icon(Heroicon::OutlinedArrowDownTray)
+                        ->authorize('export', Registration::class)
                         ->action(fn (Collection $records) => RegistrationsCsv::download($records)),
                     DeleteBulkAction::make(),
                     RestoreBulkAction::make(),
